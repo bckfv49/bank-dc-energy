@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block body %}
+<header><h1>Резервные копии</h1>
+<form class="actions" method="post">{{csrf()}}<button name="op" value="full">Полная копия</button><button name="op" value="incremental" class="secondary">Инкрементальная</button></form></header>
+{% if verification %}<section class="panel"><h2>Целостность подтверждена</h2><p>Звеньев в цепочке · {{verification.depth}}. Записей · {{verification.count}}.</p><code>SHA-256 · {{verification.sha256}}</code></section>{% endif %}
+<section class="panel"><h2>Точки восстановления</h2><p>Проверка собирает состояние в памяти и сверяет SHA-256. Восстановление заменит каталог, роли, пароли, правила и историю измерений. Журнал действий сохранится. Все сеансы завершатся.</p>
+<div class="scroll"><table><thead><tr><th>Время МСК</th><th>Тип</th><th>Записей</th><th>Байт</th><th>Проверка и восстановление</th></tr></thead>
+{% for r in rows %}<tr><td>{{r.created}}<small>{{r.id}}</small></td><td>{{{'damaged':'Повреждена','full':'Полная','incremental':'Инкремент'}[r.kind]}}<small>{{r.parent}}</small></td><td>{{r.count}}<small>Изм. {{r.changed}} · Уд. {{r.removed}}</small></td><td>{{r.size|n}}</td><td>{% if r.error %}{{r.error}}{% else %}
+<form method="post" class="actions">{{csrf()}}<input type="hidden" name="key" value="{{r.id}}">
+<button class="secondary" name="op" value="verify">Проверить</button>
+<label class="inline"><input name="approve" type="checkbox" value="yes">Подтверждаю</label>
+<button name="op" value="restore" data-ask="Заменить текущее состояние данными из этой копии?">Восстановить</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Нет точек восстановления. Создайте полную копию.</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

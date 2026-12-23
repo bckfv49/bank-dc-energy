@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Энергоучёт{% endblock %} · ЦОД банка</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/ui.js"></script>
+</head>
+<body>
+{% macro brand() -%}
+<div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#1845ad"/><path d="M7 25h5l5-14h-5zM15 25h5l5-14h-5zM23 25h5l2-6h-5z" fill="#fff"/></svg><div>Энергоучёт<small>ЦОД банка</small></div></div>
+{%- endmacro %}
+{% macro csrf() -%}<input type="hidden" name="csrf" value="{{g.csrf}}">{%- endmacro %}
+{% macro nav(path, name, icon) -%}
+<a href="{{path}}" {% if request.path==path or (path=='/catalog' and request.path.startswith('/item/')) %}aria-current="page"{% endif %}>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{icon}}"/></svg>{{name}}</a>
+{%- endmacro %}
+{% if g.role %}
+<aside>
+  <div class="top">{{brand()}}<button id="menu" aria-expanded="false" aria-controls="links" class="secondary">Меню</button></div>
+  <nav id="links">
+    <small>Мониторинг</small>
+    {{nav('/', 'Энергия', 'M3 19V5M3 19h18M6 14l4-5 4 3 6-7')}}
+    {{nav('/ecology','Экология данных','M5 18C0 10 10 4 21 3c0 11-2 17-11 17-2 0-4-1-5-2zm-2 3 12-12')}}
+    {{nav('/catalog','Каталог','M3 6a2 2 0 0 1 2-2h5l3 3h7a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18')}}
+    {% if g.role!='owner' %}<small>Управление</small>{% endif %}
+    {% if g.role in ['admin','steward'] %}{{nav('/settings','Правила и тарифы','M3 7h6m4 0h8M3 17h10m4 0h4M9 5h4v4H9zM13 15h4v4h-4z')}}{% endif %}
+    {% if g.role=='admin' %}
+    {{nav('/backups','Копии','M4 10a8 8 0 1 1 1 7M4 4v6h6M12 8v5l3 2')}}
+    {{nav('/users','Пользователи','M3 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M6 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M17 4q5 3 0 6M18 14q4 1 3 6')}}
+    {% endif %}
+    {% if g.role in ['admin','auditor'] %}
+    {{nav('/audit','Журнал','M5 3h14v18H5zM9 8h6M9 12h6M9 16h4')}}
+    {{nav('/report.csv','Отчёт CSV','M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4')}}
+    {% endif %}
+    <div class="grow"></div>
+    {{nav('/about','Об авторе','M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5m0-9v.4')}}
+    <div class="who"><a href="/profile"><b>{{g.name}}</b><small>{{roles[g.role]}}</small></a>
+    <form method="post" action="/logout">{{csrf()}}<button class="plain">Выйти</button></form></div>
+  </nav>
+</aside>
+{% endif %}
+<main class="{{'workspace' if g.role else 'standalone'}}">
+{% for message in get_flashed_messages() %}<p role="status" class="notice">{{message}}</p>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+</body></html>

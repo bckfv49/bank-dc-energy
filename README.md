@@ -9,12 +9,12 @@
 
 ## Показ в браузере
 
-[Открыть демо без входа](https://energy-cod-demo-241.dryowlet8.chatgpt.site)
+[Открыть демо без входа](https://bckfv49.github.io/bank-dc-energy/)
 
 | Для показа | Как запустить |
 | --- | --- |
-| [Демо без интернета, ZIP](https://energy-cod-demo-241.dryowlet8.chatgpt.site/downloads/Energy-Browser.zip) | Распакуйте и откройте `Energy-Demo.html` в Chrome или Edge. Этот же файл есть в папке [web](web) репозитория. |
-| [Полное приложение для Windows x64, ZIP](https://energy-cod-demo-241.dryowlet8.chatgpt.site/downloads/Energy-Windows-x64.zip) | Извлеките всю папку `Energy` и запустите `START.bat`. Браузер откроется сам. Оставьте окно сервера открытым. Устанавливать Python не нужно. |
+| [Демо без интернета, ZIP](https://bckfv49.github.io/bank-dc-energy/downloads/Energy-Browser.zip) | Распакуйте и откройте `Energy-Demo.html` в Chrome или Edge. Этот же файл есть в папке [web](web) репозитория. |
+| [Полное приложение для Windows x64, ZIP](https://bckfv49.github.io/bank-dc-energy/downloads/windows/) | Извлеките всю папку `Energy` и запустите `START.bat`. Браузер откроется сам. Оставьте окно сервера открытым. Устанавливать Python не нужно. |
 
 В демо можно менять тарифы, видеть причины отклонения строк, переносить файлы в архив, сравнивать индекс и выгружать CSV. Обновление страницы возвращает исходный набор.
 

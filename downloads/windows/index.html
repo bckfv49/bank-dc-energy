@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приложение для Windows · Энергоучёт ЦОД</title>
+<link rel="icon" href="energy.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#18283d;background:#f4f6f9;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(624px,100%);margin:clamp(20px,8vh,100px) auto;padding:24px}
+header{display:flex;align-items:center;gap:12px;padding-bottom:24px;border-bottom:1px solid #c9d2dd;font-size:20px;font-weight:600}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.2;letter-spacing:-.025em;margin:32px 0 12px}
+h2{font-size:20px;margin-top:32px}
+p{margin:8px 0 20px}
+a{color:#1845ad;text-underline-offset:4px}
+#download{font-weight:600;color:white;background:#1845ad;display:inline-block;padding:12px 24px;text-decoration:none;border-radius:6px}
+#download:hover{background:#123785}
+#download[aria-disabled=true]{background:#415573;cursor:progress}
+a:focus-visible{outline:3px solid #008878;outline-offset:4px}
+#status{font-size:14px;color:#415573}
+ol{padding-left:24px;margin-bottom:32px}
+li{margin:8px 0}li::marker{font-weight:600;color:#1845ad}
+</style>
+</head>
+<body>
+<main>
+<header><img alt="" src="energy.svg" width="40" height="40">Энергоучёт ЦОД банка</header>
+<h1>Приложение для Windows</h1>
+<p>Windows 10 и 11, x64. Python и библиотеки уже в комплекте. После распаковки интернет не нужен.</p>
+<a id="download" aria-disabled="true">Подготовка архива…</a>
+<p role="status" id="status">Загружаем файлы для проверки целостности.</p>
+<noscript>Включите JavaScript в браузере для загрузки архива.</noscript>
+<h2>Как запустить</h2>
+<ol>
+<li>Распакуйте ZIP целиком и откройте папку <b>Energy</b>.</li>
+<li>Дважды нажмите <b>START.bat</b>. В браузере откроется учебный пример.</li>
+<li>Оставьте окно сервера открытым до конца показа. Для остановки нажмите <b>Ctrl+C</b>.</li>
+</ol>
+<p><a href="../../">Открыть демо в браузере</a></p>
+</main>
+<script>
+const link = document.getElementById('download');
+const info = document.getElementById('status');
+async function prepare() {
+  const sha = 'eea99d5a5116549547c75ccee4c81ae6f9dea91c78f4b5a886ef5f89d3b15e21';
+  const parts = await Promise.all([0,1].map(async i=>{
+    const response = await fetch('energy-' + i + '.part?v=' + sha.slice(0,12));
+    if (!response.ok) throw new Error('part');
+    return response.arrayBuffer();
+  }));
+  const file = new Blob(parts, {type:'application/zip'});
+  const sum = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  const digest = Array.from(new Uint8Array(sum), v => v.toString(16).padStart(2,'0')).join('');
+  if (digest !== sha) throw new Error('checksum');
+  link.href = URL.createObjectURL(file);
+  link.download = 'Energy-Windows-x64.zip';
+  link.textContent = 'Скачать ZIP · ' + (file.size/1000000).toFixed(1).replace('.',',') + ' МБ';
+  link.removeAttribute('aria-disabled');
+  info.textContent = 'Контрольная сумма SHA-256 совпала.';
+}
+prepare().catch(()=>{
+  link.href = './';
+  link.removeAttribute('aria-disabled');
+  link.textContent = 'Повторить загрузку';
+  info.textContent = 'Не удалось получить целый архив. Проверьте подключение или откройте демо в браузере.';
+});
+</script>
+</body>
+</html>

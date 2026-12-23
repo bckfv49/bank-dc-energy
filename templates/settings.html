@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block body %}
+<header><h1>Правила и тарифы</h1></header>
+<form method="post">{{csrf()}}
+<section class="panel"><h2>Параметры расчёта</h2><p>Целевой PUE не должен превышать порог предупреждения.</p><div class="fields">
+{% for key,label in [('tariff','Электроэнергия, ₽/кВт·ч'),('budget_gb','Лимит активного объёма, ГБ'),('target','Целевой PUE'),('limit','Порог PUE'),('rub_gb','Хранение, ₽/(ГБ·мес.)'),('kwh_gb','Энергия, кВт·ч/(ГБ·мес.)')] %}
+<label>{{label}}<input type="number" step="any" min="0.000000001" required name="{{key}}" value="{{g.cfg[key]}}"></label>{% endfor %}</div></section>
+<section class="panel"><h2>Сроки хранения</h2><p>Укажите срок от создания объекта в сутках. Период без обращений определяет кандидатов для проверки.</p>
+<div class="fields">{% for k,v in g.cfg.retention.items() %}<label>{{k}}<input type="number" min="1" max="36500" name="{{k}}" required value="{{v}}"></label>{% endfor %}
+<label>Период без обращений<input type="number" min="1" max="36500" name="days" required value="{{g.cfg.days}}"></label>
+<label class="inline all"><input type="checkbox" name="auto" {{'checked' if g.cfg.auto}}>Автоматически помещать в архив по истечении срока</label></div>
+<p>Правила вступают в силу при сохранении. Перенос в архив обратим. Удаление выполняется отдельно с подтверждением администратора.</p>
+<button data-ask="Применить параметры и проверить сроки хранения?">Применить правила</button></section>
+</form>
+{% endblock %}

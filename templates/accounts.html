@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block body %}
+<section class="auth wide">{{brand()}}<h1>Профили для демонстрации</h1>
+<p>Сохраните пароли сейчас. Они показываются один раз. После входа пароль можно сменить в профиле.</p>
+<div class="scroll"><table><thead><tr><th>Роль</th><th>Логин</th><th>Пароль</th></tr></thead>
+{% for name,pw in accounts.items() %}<tr><td>{{roles['owner' if name=='operator' else name]}}</td><td>{{name}}</td><td><code>{{pw}}</code></td></tr>{% endfor %}</table></div>
+<a class="button" href="/">Открыть мониторинг</a></section>
+{% endblock %}

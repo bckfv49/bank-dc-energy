@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block body %}
+<header><h1>Журнал действий</h1><a class="button secondary" href="/report.csv">Выгрузить показатели</a></header>
+<section class="panel"><div class="scroll"><table><thead><tr><th>Время МСК</th><th>Пользователь</th><th>Событие</th></tr></thead>
+{% for r in rows %}<tr><td>{{r.time}}</td><td>{{r.actor}}</td><td>{{r.action}}</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

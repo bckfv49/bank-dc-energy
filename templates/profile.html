@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block body %}
+<header><h1>Профиль · {{g.name}}</h1></header>
+<section class="panel"><h2>Сменить пароль</h2><form method="post" class="fields">{{csrf()}}
+<label>Текущий пароль<input type="password" name="old" autocomplete="current-password" maxlength="128" required></label>
+<label>Новый пароль<input type="password" name="new" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+<button>Сохранить</button></form></section>
+{% endblock %}

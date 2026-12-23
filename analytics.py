@@ -113,7 +113,7 @@ def _quality(items, today, settings, flags):
     for (oid, _), reason in issues.items():
         if reason not in flags[oid]:
             flags[oid].append(reason)
-    return energy, n, list(issues.values())
+    return energy, n, issues
 
 
 def _inventory(items, today, settings, flags):
@@ -150,7 +150,8 @@ def analyze(items, settings, today, *, _forecast=True):
     items = [obj for obj in items if not obj.get('archived')]
     flags = {obj['id']: [] for obj in items}
     duplicates, ages = _inventory(items, today, settings, flags)
-    energy, n, issues = _quality(items, today, settings, flags)
+    energy, n, details = _quality(items, today, settings, flags)
+    issues = list(details.values())
     sizes = {obj['id']: int(obj.get('size') or 0) for obj in items}
     total = sum(sizes.values())
     compressed = sum(obj.get('compressed') or 0 for obj in items)
@@ -212,6 +213,8 @@ def analyze(items, settings, today, *, _forecast=True):
         tips.append('Продолжайте контроль качества и проверяйте резервные копии.')
     return dict(
         count=len(items), size=total, flags=flags, duplicates=duplicates,
+        errors=[dict(id=oid, row=line, reason=reason)
+                for (oid, line), reason in sorted(details.items())],
         index=index, projected_index=projected, risks=risks, energy=energy,
         by_kind=distribution('kind'), by_category=distribution('category'),
         by_department=distribution('department'), compression=total / compressed if compressed else 0,

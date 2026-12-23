@@ -91,3 +91,14 @@ def test_missing_metadata_and_bad_rows(files):
 def test_bad_structure(bad):
     with pytest.raises(ValueError):
         parse_csv(bad)
+
+
+def test_rejected_rows_are_traceable():
+    from datetime import date
+    from demo import generate
+    from analytics import analyze, DEFAULTS
+    today = date(2026, 12, 23)
+    items = [dict(id=i, **o) for i, o in enumerate(generate(today), 1)]
+    verdict = analyze(items, DEFAULTS, today)
+    assert [(e['id'], e['row']) for e in verdict['errors']] == [(5, i) for i in range(1, 6)]
+    assert verdict['errors'][0]['reason'] == 'Пропуск'

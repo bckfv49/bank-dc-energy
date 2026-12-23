@@ -1,9 +1,0 @@
-{% extends 'base.html' %}
-{% block body %}
-<header><h1>Пользователи</h1></header>
-<section class="panel"><h2>Роли и права доступа</h2><p>При изменении роли сеансы пользователя завершаются. Собственная роль защищена от изменения.</p>
-<div class="scroll"><table><thead><tr><th>Логин</th><th>Текущая роль</th><th>Назначить роль</th></tr></thead>
-{% for u in users %}<tr><td>{{u.name}}</td><td>{{roles[u.role]}}</td><td>
-{% if u.name==g.name %}Ваша учётная запись{% else %}<form method="post" class="actions">{{csrf()}}<input type="hidden" name="name" value="{{u.name}}"><select name="role" aria-label="Роль {{u.name}}">{% for k,r in roles.items() %}<option value="{{k}}" {{'selected' if k==u.role}}>{{r}}</option>{% endfor %}</select><button class="secondary">Сохранить</button></form>{% endif %}
-</td></tr>{% endfor %}</table></div></section>
-{% endblock %}

@@ -224,6 +224,8 @@ def create_app(root=None, clock=lambda: datetime.now(MOSCOW).date()):
                       origin='Загрузка' if upload else obj['origin'])
         changes = [k for k in ('name','category','department','family','copy_type','sha256')
                    if obj[k] != fields[k]]
+        if upload:
+            obj.pop('source_owner', None)
         obj.update(fields)
         return commit_action(f'Изменён объект № {oid} · ' + ', '.join(changes or ['метаданные']))
 

@@ -4,3 +4,4 @@ tinydb>=4.8,<5
 cryptography>=45,<51
 waitress>=3.0.2,<4
 pytest>=8.4,<10
+pywin32>=306; sys_platform == "win32"

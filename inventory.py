@@ -40,6 +40,27 @@ def content(obj):
     return raw
 
 
+def file_owner(path, info):
+    """Владелец файла на диске может отличаться от пользователя каталога."""
+    if os.name == 'nt':
+        try:
+            import win32security as security
+            from pywintypes import error
+        except ImportError:
+            return 'Не определён'
+        try:
+            descriptor = security.GetFileSecurity(str(path), security.OWNER_SECURITY_INFORMATION)
+            sid = descriptor.GetSecurityDescriptorOwner()
+            name, domain, _ = security.LookupAccountSid(None, sid)
+            return f'{domain}\\{name}' if domain else name
+        except (error, OSError):
+            return 'Не определён'
+    try:
+        return path.owner()
+    except (KeyError, NotImplementedError, OSError):
+        return f'UID {info.st_uid}'
+
+
 def scan(directory, owner, today, known):
     """Только специально выделенный входной каталог. Исходники не изменяются."""
     def stamp(seconds):
@@ -53,8 +74,8 @@ def scan(directory, owner, today, known):
         info = path.lstat()
         if not stat.S_ISREG(info.st_mode) or path.name.startswith('.'):
             continue
-        if info.st_size > MAX_FILE or len(result) >= 50:
-            raise ValueError('За один раз допускается 50 файлов до 5 МБ каждый.')
+        if info.st_size > MAX_FILE:
+            raise ValueError(f'{path.name}: размер файла превышает 5 МБ.')
         with path.open('rb') as f:
             if not os.path.samestat(info, os.fstat(f.fileno())):
                 raise ValueError('Во время чтения файл сменился. Повторите сканирование.')
@@ -68,11 +89,10 @@ def scan(directory, owner, today, known):
         if (path.name, obj['sha256']) in known:
             skipped += 1
             continue
+        if len(result) >= 50:
+            raise ValueError('За один раз допускается до 50 новых файлов.')
         created = getattr(info, 'st_birthtime', None)
-        try:
-            source_owner = path.owner()
-        except (KeyError, NotImplementedError):
-            source_owner = str(info.st_uid)
+        source_owner = file_owner(path, info)
         obj.update(origin='inbox', source_owner=source_owner,
                    created=stamp(created if created is not None else info.st_mtime),
                    estimated=created is None, modified=stamp(info.st_mtime),

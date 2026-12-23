@@ -95,6 +95,10 @@ def test_demo_pages_and_report(app):
     assert 'attachment' in r.headers['Content-Disposition']
     rows = list(csv.reader(StringIO(r.data.decode('utf-8-sig')), delimiter=';'))
     values = {row[0]:row[1] for row in rows if len(row) == 2}
+    assert values['Автор проекта'] == 'Сакалов Ислам Могомедович'
+    assert values['Группа'] == 'ИД24-1у'
+    about = get(c, '/about')
+    assert all(values[key] in about for key in ('Автор проекта', 'Группа'))
     assert [values[k] for k in ('Активных файлов', 'Байт', 'total', 'it', 'cost')] == [
         '15', '1823221', '546585', '371385', '3826095']
     assert [values[k] for k in ('alerts', 'repeats', 'excluded')] == ['5', '10', '5']
@@ -295,3 +299,57 @@ def test_measured_archive_scenario_and_rollback(app):
     assert snapshot() == (8, 883_625, 359_370, 89.61813)
     post(c, '/backups', op='restore', key=point, approve='yes')
     assert snapshot() == expected
+
+
+def test_batch_only_counts_new_files(app):
+    c = setup(app)
+    inbox = app.store.inbox
+    (inbox / 'z.txt').write_bytes(b'old')
+    post(c, '/scan')
+    for n in range(50):
+        (inbox / f'{n:02}.txt').write_bytes(str(n).encode())
+    post(c, '/scan')
+    with app.store.transaction() as s:
+        assert len(records(s, 'asset')) == 51
+    for n in range(51):
+        (inbox / f'new{n:02}.txt').write_bytes(str(n).encode())
+    post(c, '/scan', 400)
+    with app.store.transaction() as s:
+        assert len(records(s, 'asset')) == 51
+
+
+def test_replacement_does_not_inherit_source_owner(app):
+    c = setup(app)
+    (app.store.inbox / 'racks.txt').write_bytes(b'old')
+    post(c, '/scan')
+    post(c, '/item/1', **FILE)
+    with app.store.transaction() as s:
+        assert s['asset:1']['source_owner']
+    post(c, '/item/1', upload=(BytesIO(b'new'), 'racks.txt'), **FILE)
+    with app.store.transaction() as s:
+        obj = s['asset:1']
+        assert obj['owner'] == 'admin' and obj['origin'] == 'Загрузка'
+        assert not obj.get('source_owner')
+
+
+def test_windows_owner_or_access_denied(monkeypatch, tmp_path):
+    import sys
+    from types import SimpleNamespace
+    import inventory
+
+    path = tmp_path / 'racks.txt'
+    security = SimpleNamespace(OWNER_SECURITY_INFORMATION=1,
+                               GetFileSecurity=lambda path, mask: SimpleNamespace(
+                                   GetSecurityDescriptorOwner=lambda: 'sid'),
+                               LookupAccountSid=lambda server, sid: ('worker', 'BANK', 1))
+    monkeypatch.setattr(inventory, 'os', SimpleNamespace(name='nt'))
+    monkeypatch.setitem(sys.modules, 'win32security', security)
+    monkeypatch.setitem(sys.modules, 'pywintypes', SimpleNamespace(error=OSError))
+    info = SimpleNamespace(st_uid=0)
+    assert inventory.file_owner(path, info) == r'BANK\worker'
+
+    def denied(path, mask):
+        raise PermissionError
+
+    security.GetFileSecurity = denied
+    assert inventory.file_owner(path, info) == 'Не определён'

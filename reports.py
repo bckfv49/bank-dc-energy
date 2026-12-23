@@ -20,6 +20,8 @@ def export(a, cfg, history):
         writer.writerow([clean(x) for x in values])
 
     row('Показатель', 'Значение')
+    row('Автор проекта', 'Сакалов Ислам Могомедович')
+    row('Группа', 'ИД24-1у')
     for title, field in [('Индекс', 'index'), ('Активных файлов', 'count'), ('Байт', 'size'),
                          ('Дубликаты, %', 'duplicate_pct'), ('Резервные, %', 'backup_pct'),
                          ('Производные, %', 'derived_pct'), ('Коэффициент сжатия', 'compression'),

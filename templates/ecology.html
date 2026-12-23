@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Экология данных{% endblock %}
+{% block body %}
+<header><div><div class="kicker">Активный каталог · {{a.count}} файлов</div><h1>Экология данных</h1></div>
+{% if g.role in ['admin','steward'] %}<form method="post" action="/check">{{csrf()}}<button>Проверить качество</button></form>{% endif %}</header>
+<div class="metrics">
+<div><small>Индекс из 100</small><strong>{{a.index|n(2) if a.count else '—'}}</strong><span>Чем выше, тем лучше</span></div>
+<div><small>Объём, байт</small><strong>{{a.size|n}}</strong><span>Лимит · {{(g.cfg.budget_gb*1e9)|n}}</span></div>
+<div><small>К переносу, байт</small><strong>{{a.savings.size|n}}</strong><span>Кандидатов · {{a.candidates|length}}</span></div>
+<div><small>Прогноз индекса</small><strong>{{a.projected_index|n(2) if a.count else '—'}}</strong><span>После переноса</span></div>
+</div>
+<div class="split">
+<section class="panel"><h2>Состав индекса</h2><p>Из 100 вычитается сумма рисков с учётом весов.</p>
+{% for k,v in a.risks.items() %}<div class="meter"><div class="between"><span>{{labels[k]}} · вес {{weights[k]|n(2)}}</span><b>{{v|n(2)}} %</b></div><div class="track"><i style="width:{{v}}%"></i></div></div>{% endfor %}</section>
+<section class="panel"><h2>Рекомендации</h2><ol>{% for t in a.tips %}<li>{{t}}</li>{% endfor %}</ol>
+<p>Перенос снизит оценку затрат активного уровня на {{a.savings.rub|n(9)}} ₽ и {{(1e6*a.savings.kwh)|n(6)}} мВт·ч в месяц. Архив продолжит занимать место.</p></section>
+</div>
+<section class="panel"><h2>Объекты для проверки</h2>
+<div class="scroll"><table><thead><tr><th>Файл</th><th>Причины</th><th>Байт</th><th>Решение</th></tr></thead>
+{% for c in a.candidates %}<tr><td><a href="/item/{{c.id}}">{{c.name}}</a></td><td>{{c.reason}}</td><td>{{c.size|n}}</td><td>{{c.action}}</td></tr>{% else %}<tr><td colspan="4">Кандидатов нет.</td></tr>{% endfor %}</table></div></section>
+<section class="panel"><h2>Распределение объёма, байт</h2><div class="triple">
+{% for header,d in [('По категориям',a.by_category),('По типам',a.by_kind),('По отделам',a.by_department)] %}<div><h3>{{header}}</h3>
+{% for name,val in d.items() %}<div class="meter"><div class="between"><span>{{name}}</span><b>{{val|n}}</b></div><div class="track"><i style="width:{{100*val/a.size if a.size else 0}}%"></i></div></div>{% endfor %}</div>{% endfor %}</div>
+</section>
+<section class="panel"><h2>Хранение за месяц</h2><p>Оценка входит в расход инфраструктуры. В объединении каждый файл учитывается один раз. 1 мВт·ч = 0,000001 кВт·ч.</p>
+<div class="scroll"><table class="numbers"><thead><tr><th>Группа</th><th>Байт</th><th>Стоимость, ₽</th><th>Энергия, кВт·ч</th><th>мВт·ч</th></tr></thead>
+{% for title,entry in [('Все активные',a.storage),('Избыточные',a.redundant),('Неактуальные',a.stale),('Объединение',a.waste),('К переносу',a.savings)] %}<tr><td>{{title}}</td><td>{{entry.size|n}}</td><td>{{entry.rub|n(9)}}</td><td>{{entry.kwh|n(12)}}</td><td>{{(entry.kwh*1e6)|n(6)}}</td></tr>{% endfor %}</table></div></section>
+<section class="panel"><h2>Проверка данных</h2><p>Доли копий и неактуальных данных рассчитаны по байтам. Для качества проверено {{a.quality_n}} записей, включая метаданные.</p>
+<div class="triple">
+{% for group in [[('Дубли, %',a.duplicate_pct),('Резервные, %',a.backup_pct),('Производные, %',a.derived_pct),('Сжатие, раз',a.compression)],[('Без обращений, %',a.dark_pct),('Истёк срок, %',a.expired_pct),('Возраст, сут.',a.avg_age),('Максимум, сут.',a.max_age)],[('Пропуски, %',a.missing_pct),('Неверные, %',a.invalid_pct),('Противоречия, %',a.anomaly_pct)]] %}<div>{% for title,val in group %}<div class="line"><span>{{title}}</span><b>{{val|n(2)}}</b></div>{% endfor %}</div>{% endfor %}</div></section>
+{% if history %}<section class="panel"><h2>История измерений</h2><p>Изменения активного объёма и рисков в процентах. Свежие измерения вверху.</p>
+<div class="scroll"><table class="numbers"><thead><tr><th>Время МСК</th><th>Байт</th><th>Объём</th><th>Избыток</th><th>Неактуальность</th><th>Ошибки</th><th>Индекс</th></tr></thead>
+{% for h in history %}<tr title="{{h.reason}}"><td>{{h.at}}</td><td>{{h.size|n}}</td>{% for k in labels %}<td>{{h[k]|n(2)}}</td>{% endfor %}<td class="scale" style="--v:{{h.index}}%">{{h.index|n(2)}}</td></tr>{% endfor %}</table></div></section>{% endif %}
+{% endblock %}

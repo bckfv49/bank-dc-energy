@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Каталог{% endblock %}
+{% block body %}
+<header><div><div class="kicker">Найдено {{rows|length}} из {{total}}</div><h1>Каталог</h1></div>
+<div class="actions">{% if g.role=='admin' %}<form method="post" action="/scan">{{csrf()}}<button class="secondary">Сканировать inbox</button></form>{% endif %}
+{% if g.role!='auditor' %}<a class="button" href="/item/0">Добавить файл</a>{% endif %}</div></header>
+<section class="panel">
+<form class="filter">
+<label>Поиск<input type="search" name="q" placeholder="Имя, отдел, владелец, SHA-256" value="{{q.q}}"></label>
+<label>Тип<input name="kind" placeholder="csv" value="{{q.kind}}"></label>
+<label>Категория<select name="category"><option value="">Все</option>{% for t in g.cfg.retention %}<option {{'selected' if q.category==t}}>{{t}}</option>{% endfor %}</select></label>
+<label>Статус<select name="status"><option value="">Все</option>{% for k,v in [('archive','Архив'),('active','Активные'),('pending','Заявки')] %}<option value="{{k}}" {{'selected' if q.status==k}}>{{v}}</option>{% endfor %}</select></label>
+<label>Обращение до включительно<input type="date" name="before" value="{{q.before}}"></label>
+<label>От, байт<input type="number" min="0" name="min" value="{{q['min']}}"></label>
+<label>До, байт<input type="number" min="0" name="max" value="{{q['max']}}"></label>
+<label>Порядок<select name="sort">{% for k,v in [('name','Имя'),('kind','Тип'),('size','Объём'),('accessed','Обращение'),('modified','Изменение'),('created','Создание'),('issues','Число замечаний'),('id','Номер')] %}<option value="{{k}}" {{'selected' if q.sort==k}}>{{v}}</option>{% endfor %}</select></label>
+<div class="actions"><button>Применить</button><a href="/catalog">Сбросить</a></div><label class="inline"><input name="desc" type="checkbox" {{'checked' if q.desc}}>По убыванию</label>
+</form>
+</section>
+<section class="panel"><div class="scroll"><table><thead><tr><th>Файл</th><th>Категория</th><th>Владелец</th><th>Байт</th><th>Обращение</th><th>Состояние</th></tr></thead>
+{% for o in rows %}<tr><td><a href="/item/{{o.id}}">{{o.name}}</a><small>№ {{o.id}} · {{o.kind}}</small></td><td>{{o.category}}<small>{{o.department}}</small></td><td>{{o.owner}}</td><td>{{o.size|n}}</td><td>{{o.accessed}}</td><td>{% if o.pending %}<b>Заявка на {{'удаление' if o.pending=='delete' else 'архивацию'}}</b><br>{% endif %}{{'Архив' if o.archived else a.flags[o.id]|join(', ') or 'Активен'}}{{' · подтверждён' if o.confirmed and o.id in a.duplicates}}</td></tr>
+{% else %}<tr><td colspan="6">Записей нет. Измените условия поиска или загрузите данные.</td></tr>{% endfor %}
+</table></div></section>
+{% if g.role=='admin' %}<footer>Сканирование читает файлы из instance/inbox. CSV — телеметрия, LOG — журналы, остальные файлы — отчёты. Содержимое исходной папки сохраняется.</footer>{% endif %}
+{% endblock %}

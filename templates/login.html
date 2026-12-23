@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block body %}
+<section class="auth">{{brand()}}
+<h1>{{'Первый запуск' if setup else 'Регистрация' if signup else 'Вход в систему'}}</h1>
+<p>{{'Создайте локальную учётную запись администратора.' if setup else 'Новому пользователю назначается роль владельца данных.' if signup else 'Система мониторинга энергопотребления центра обработки данных.'}}</p>
+{% if error %}<p class="warn" role="alert">{{error}}</p>{% endif %}
+<form method="post" class="stack">{{csrf()}}
+<input type="hidden" name="mode" value="{{'setup' if setup else 'login'}}">
+<label>Логин<input name="name" autocomplete="username" required pattern="[a-zA-Z0-9_]{3,30}" placeholder="{{'admin' if setup else 'Латинские буквы и цифры'}}"></label>
+<label>Пароль<input type="password" name="password" minlength="10" maxlength="128" required autocomplete="{{'new-password' if setup or signup else 'current-password'}}" placeholder="От 10 символов"></label>
+{% if setup %}<label class="inline"><input name="demo" type="checkbox" checked>Загрузить учебные данные и создать три демонстрационных профиля</label>{% endif %}
+<button>{{'Создать и открыть' if setup else 'Зарегистрироваться' if signup else 'Войти'}}</button>
+{% if not setup %}<a href="{{'/login' if signup else '/login?mode=register'}}">{{'Назад ко входу' if signup else 'Создать учётную запись'}}</a>{% endif %}
+</form></section>
+{% endblock %}

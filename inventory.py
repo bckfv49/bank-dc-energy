@@ -17,7 +17,7 @@ COPY = {'original': 'Оригинал', 'backup': 'Резервная', 'derived
 def make_asset(data, name, category, department, family, copy, owner, today):
     if not data or len(data) > MAX_FILE:
         raise ValueError('Размер файла должен быть от 1 байта до 5 МБ.')
-    if not name.strip() or '/' in name or '\\' in name or len(name) > 160:
+    if not name.isprintable() or not name.strip() or '/' in name or '\\' in name or len(name) > 160:
         raise ValueError('Укажите имя файла без пути, не более 160 символов.')
     if copy not in COPY or not department.strip() or max(len(department), len(family)) > 80:
         raise ValueError('Проверьте вид копии, отдел и серию (до 80 символов).')

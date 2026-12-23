@@ -35,7 +35,9 @@
 <button name="op" value="delete" class="secondary">Запросить удаление</button>
 {% endif %}</form><p>Удаление доступно администратору после помещения в архив и истечения срока хранения.</p>{% endif %}
 </section>
-{% if o.readings %}<section class="panel"><h2>Исходные показания</h2><div class="scroll"><table class="numbers"><tr><th>Дата</th><th>ИТ</th><th>Охлаждение</th><th>Прочее</th><th>Всего, кВт·ч</th></tr>
-{% for r in o.readings %}<tr>{% for k in ['date','it','cooling','other','total'] %}<td>{{r[k] or '—'}}</td>{% endfor %}</tr>{% endfor %}</table></div></section>{% endif %}
+{% if o.readings %}<section class="panel"><h2>Исходные показания</h2><div class="scroll"><table class="numbers"><tr><th>Запись</th><th>Дата</th><th>ИТ</th><th>Охлаждение</th><th>Прочее</th><th>Всего, кВт·ч</th><th>Проверка</th></tr>
+{% set errors=dict() %}
+{% for err in a.errors if err.id==o.id %}{% set unused=errors.update({err.row:err.reason}) %}{% endfor %}
+{% for r in o.readings %}<tr><td>{{loop.index}}</td>{% for k in ['date','it','cooling','other','total'] %}<td>{{r[k] or '—'}}</td>{% endfor %}<td class="{{'red' if loop.index in errors}}">{{'Архив' if o.archived else errors.get(loop.index,'Нет ошибок')}}</td></tr>{% endfor %}</table></div></section>{% endif %}
 {% endif %}
 {% endblock %}

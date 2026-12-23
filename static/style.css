@@ -162,3 +162,6 @@ button:hover,.button:hover{background:#123a90;text-decoration:none}
   .triple>div{margin-top:20px}
   .who{padding:12px 8px}
 }
+@media (max-width: 424px) {
+  .bars:has(.bar:nth-child(5)) .bar:nth-child(even of .bar:has(small)) small {display:none}
+}

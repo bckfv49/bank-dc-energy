@@ -1,0 +1,1424 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Энергоучёт · ЦОД банка</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%3E%0A%20%20%3Ctitle%3E%D0%AD%D0%BD%D0%B5%D1%80%D0%B3%D0%BE%D1%83%D1%87%D1%91%D1%82%20%D0%A6%D0%9E%D0%94%3C%2Ftitle%3E%0A%20%20%3Cg%20fill%3D%22%23153A79%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M5%203h26a4%204%200%200%201%204%204v7a4%204%200%200%201-4%204H5a4%204%200%200%201-4-4V7a4%204%200%200%201%204-4Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M5%2021h26a4%204%200%200%201%204%204v7a4%204%200%200%201-4%204H5a4%204%200%200%201-4-4v-7a4%204%200%200%201%204-4Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%227.5%22%20cy%3D%2210.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2228.5%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M13%209h6v3h-6zM13%2027h4v3h-4z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M34%201%2018%2023h10l-5%2016%2016-22H29Z%22%20fill%3D%22%23008878%22%20stroke%3D%22white%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A">
+<style>:root {
+  --ink:#14243c; --muted:#54657b; --blue:#1748b1; --line:#dce3eb;
+  --bg:#f4f6f9; --soft:#e6edfb; --alert:#9b400e;
+  --it:#2456bc; --cool:#239989; --rest:#91a7c7;
+  font:15px/1.48 "Segoe UI",Arial,sans-serif; color:var(--ink);
+  font-variant-numeric:tabular-nums; background:var(--bg);
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,form,fieldset{margin:0}
+a{text-decoration:none;color:var(--blue)}
+a:hover{text-decoration:underline}
+p,small,footer,em,span{color:var(--muted)}
+p{margin:8px 0 16px}
+small{display:block;font-size:13px;font-weight:400}
+h1,h2,h3,.brand,strong,b,button,.button{font-weight:600}
+h1,h2,h3,strong,code,td,footer,small,b{overflow-wrap:anywhere}
+h1{font-size:clamp(26px,2.4vw,36px);line-height:1.2;letter-spacing:-.03em}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{font-size:16px;margin-top:12px}
+strong{font-size:clamp(24px,2.15vw,36px);line-height:1.25;display:block;letter-spacing:-.025em}
+em{font-size:16px;font-weight:400;font-style:normal}
+code{font:14px/1.5 Consolas,monospace}
+ol{padding-left:20px}li{margin:8px 0;padding-left:4px}li::marker{font-weight:bold;color:var(--blue)}
+aside{position:fixed;inset:0 auto 0 0;width:224px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;z-index:5}
+.top{padding:28px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;line-height:1.2;display:flex;gap:12px;align-items:center;letter-spacing:-.02em}
+.brand small{margin-top:4px;letter-spacing:0}
+#menu{display:none}
+nav{display:flex;flex-direction:column;gap:4px;padding:0 12px;flex:1}
+nav>small,.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:600;color:var(--muted)}
+nav>small{margin:20px 12px 8px}
+nav>a{display:flex;align-items:center;gap:12px;height:44px;padding:8px 12px;border-radius:6px;color:#384961;font-size:14px;flex-shrink:0}
+nav>a:hover,nav>a[aria-current]{background:var(--soft);text-decoration:none;color:var(--blue)}
+nav>a[aria-current]{font-weight:600}
+nav .grow{flex:1;min-height:32px}
+.who{margin-top:8px;padding:20px 8px;display:flex;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.who b{color:var(--ink)}
+.workspace{margin-left:224px;max-width:1760px;padding:36px 40px 48px}
+.workspace>*,fieldset>*{min-width:0}
+.standalone{display:grid;min-height:100vh;align-content:center;justify-items:center;padding:20px}
+.auth{background:white;border:1px solid var(--line);padding:36px;border-radius:12px;max-width:440px;width:100%}
+.auth.wide{max-width:660px}
+.auth h1{font-size:28px;margin-top:32px}
+.auth .scroll{margin-bottom:20px}
+.stack{display:grid;gap:16px;margin-top:24px}
+header,.between,.line,.actions,.inline,.key,.tags{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.between,.line{justify-content:space-between}
+header{margin-bottom:24px;align-items:flex-end}
+header h1:not(:first-child){margin-top:8px}
+.period{font-size:14px;color:#43556e}
+.metrics,.panel{background:white;border:1px solid var(--line);border-radius:8px;margin-bottom:20px;padding:24px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0}
+.metrics>*{padding:0 24px;border-right:1px solid var(--line);min-width:0}
+.metrics>*:last-child{border:0}
+.metrics strong{margin:8px 0 4px}
+.metrics span,.totals span,footer{font-size:13px;font-weight:400}
+.metrics a span{color:var(--blue)}
+.metrics a:hover strong{text-decoration:underline}
+.metrics a:hover{text-decoration:none}
+.split,.fields,.triple,.totals,.filter{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.triple,.totals{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.totals{border-top:1px solid var(--line);padding-top:16px}
+.totals b{font-size:18px;display:block;margin-top:4px}
+.key{font-size:13px;gap:8px}
+.key i{width:10px;height:10px;border-radius:2px;margin-left:12px}
+.bar>div:first-child,.key i:first-child{background:var(--it)}
+.bar>div:nth-child(2),.key i:nth-child(2){background:var(--cool)}
+.bar>div:nth-child(3),.key i:nth-child(3){background:var(--rest)}
+.plot{position:relative;height:220px;margin:16px 0 48px 64px}
+.axis span{position:absolute;left:-64px;width:56px;text-align:right;font-size:12px;line-height:0;white-space:nowrap}
+.axis{position:absolute;inset:0;background:repeating-linear-gradient(to top,#dce3eb 0 1px,transparent 1px 25%);border-top:1px solid var(--line)}
+.bars{position:absolute;inset:0;display:flex;justify-content:space-evenly;gap:min(1%,var(--gap,1%))}
+.bar{display:flex;position:relative;flex-direction:column-reverse;flex:1;max-width:60px}
+.bar:hover{opacity:.83}
+.bar small{position:absolute;white-space:nowrap;bottom:-28px;font-size:12px;left:50%;transform:translateX(-50%)}
+.tags a,.warn,.notice{background:#fff1df;color:var(--alert);font-size:14px;padding:8px;border-radius:4px}
+.red{color:var(--alert)!important;font-weight:600!important}
+.notice{color:#145344;background:#dff4ef;padding:12px 16px}
+.meter{margin-top:16px;font-size:14px}
+.track{height:8px;margin-top:8px;background:#edf1f8}
+.track i{display:block;background:var(--it);height:100%}
+.line{padding:12px 0;border-bottom:1px solid #ebeff4;font-size:14px}
+.scroll{overflow:auto;max-width:100%;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th,td{padding:12px;border-bottom:1px solid #e6ebf0;vertical-align:middle}
+thead,th{background:#f4f6f9;font-weight:600;font-size:13px;color:#475971}
+th{white-space:nowrap}
+td{overflow-wrap:normal;max-width:440px}
+td a,td small{overflow-wrap:anywhere}
+table.numbers :is(td,th):not(:first-child){text-align:right}
+.numbers td{white-space:nowrap}
+tr:last-child td{border:0}
+tbody tr:hover{background:#f7f9fd}
+tr:target{background:#fff1df}
+.scale{background:linear-gradient(to right,#e1edfc var(--v),transparent var(--v))}
+label{display:flex;flex-direction:column;gap:8px;color:#354965;font-size:14px;font-weight:500;min-width:0}
+label.inline{flex-direction:row;flex-wrap:nowrap;align-items:center}
+fieldset{border:0;padding:0;min-width:0}
+input,select,button,.button{padding:8px 12px;min-height:40px;border-radius:6px;font:inherit;max-width:100%;border:1px solid #bcc9d8;background:white;color:var(--ink);min-width:0}
+input:disabled,select:disabled{background:var(--bg);color:var(--muted);opacity:1}
+input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;min-height:16px;flex-shrink:0;margin:0}
+:focus-visible{outline:3px solid #477fd5;outline-offset:3px}
+button,.button{font-size:14px;background:var(--blue);color:white;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-color:transparent;font-weight:600;padding:8px 16px}
+button:hover,.button:hover{background:#123a90;text-decoration:none}
+.secondary{background:white;border-color:#bbc9dd;color:var(--blue)}
+.secondary:hover,.plain:hover{background:var(--soft)}
+.plain{background:white;color:var(--blue);font-size:13px;padding:4px}
+.waiting{cursor:wait;opacity:.65;pointer-events:none}
+.danger{background:#a63020}
+.danger:hover{background:#902010}
+.filter{grid-template-columns:2fr 1fr 1.25fr 1.25fr;align-items:end;gap:16px}
+.all{grid-column:1/-1}
+.fields{margin-top:12px}
+.fields .fields{margin:0}
+.fields button{justify-self:start}
+.panel p:last-child{margin-bottom:0}
+.panel>.actions{margin-top:20px}
+@media(min-width:1740px){.workspace{padding:48px 64px}.plot{height:300px}}
+@media(max-width:1180px){
+  .workspace{padding:28px 24px}
+  .metrics>*{padding:0 16px}
+  .panel{padding:20px}
+  .filter{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .triple{gap:20px}
+}
+@media(max-width:1000px){
+  aside{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .top{padding:16px 20px}
+  #menu{display:block}
+  nav{display:none}
+  .open nav{display:flex}
+  nav .grow{min-height:0}
+  .workspace{margin:0}
+}
+@media(max-width:760px){
+  .workspace,.standalone{padding:20px 16px}
+  .auth{padding:24px}
+  .metrics{grid-template-columns:1fr 1fr;padding:0}
+  .metrics>*{padding:16px}
+  .metrics>*:nth-child(2){border:0}
+  .metrics>*:nth-child(n+3){border-top:1px solid var(--line)}
+  .metrics strong{font-size:clamp(20px,4.7vw,26px)}
+  .metrics small,.metrics span,.totals small,.totals span{font-size:12px}
+  .split,.fields,.triple{display:block}
+  .fields label,.fields button{margin-top:16px}
+  .panel{padding:16px}
+  .panel,.metrics,header{margin-bottom:16px}
+  .key{gap:6px;font-size:12px}
+  .key i{margin-left:4px}
+  .plot{height:176px;margin:24px 0 40px 48px}
+  .axis span{font-size:10px;left:-48px;width:43px}
+  .bar small{font-size:10px;bottom:-20px}
+  .bar:first-child small{left:0;transform:none}
+  .bar:last-child small{left:auto;right:0;transform:none}
+  .totals{display:flex;flex-direction:column;gap:8px}
+  .totals>div{display:flex;justify-content:space-between;align-items:center}
+  .totals b{font-size:14px;margin:0}
+  h2{font-size:18px}
+  .filter{gap:12px}
+  .filter label:first-child,.filter label:nth-child(5),.filter .actions{grid-column:1/-1}
+  .actions{gap:8px}
+  .triple>div{margin-top:20px}
+  .who{padding:12px 8px}
+}
+@media (max-width: 424px) {
+  .bars:has(.bar:nth-child(5)) .bar:nth-child(even of .bar:has(small)) small {display:none}
+}
+:root {
+  font-size: 16px;
+}
+.workspace {
+  padding-top: 32px;
+}
+.navHint {
+  font-size: 14px;
+}
+nav a,
+.key,
+.metrics span,
+.metrics small {
+  font-size: 14px;
+}
+nav > small,
+.kicker {
+  font-size: 12px;
+}
+.who .plain {
+  font-size: 14px;
+}
+nav .grow {
+  min-height: 16px;
+}
+.metrics strong {
+  font-size: clamp(24px, 2.1vw, 36px);
+  white-space: nowrap;
+}
+.bar {
+  cursor: pointer;
+  min-width: 0;
+}
+.bar:focus-visible,
+.bar:hover {
+  outline: 2px solid #163b8d;
+  outline-offset: 2px;
+}
+.bar.selected {
+  background: #e8eefb;
+}
+.bar.selected > div:first-child {
+  background: #11378a;
+}
+.daydetail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.daydetail a {
+  font-weight: 600;
+}
+.over {
+  font-size: 14px;
+  color: var(--alert);
+  font-weight: 600;
+}
+.rowlight td {
+  background: #fff0d6;
+}
+.warnline {
+  color: #88420f;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.who {
+  flex-wrap: wrap;
+}
+#toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #142b4b;
+  color: white;
+  max-width: min(440px, 90vw);
+  border-radius: 8px;
+  z-index: 6;
+  padding: 14px 20px;
+  box-shadow: 0 6px 22px #192c462b;
+  font-size: 15px;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+.panel h2 + .scroll {
+  margin-top: 16px;
+}
+pre {
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+  max-height: 420px;
+  padding: 16px;
+  background: #f4f6f9;
+}
+.bar small {
+  pointer-events: none;
+}
+a[href^='#item'] {
+  font-weight: 500;
+}
+.catalog .scroll {
+  max-height: 70vh;
+}
+.catalog th {
+  position: sticky;
+  top: 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+pre,
+code {
+  overflow-wrap: anywhere;
+}
+details {
+  margin-top: 16px;
+}
+summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.panel table .red {
+  background: #fff7ed;
+}
+footer {
+  font-size: 14px;
+}
+.mini {
+  font-size: 14px;
+}
+.break {
+  overflow-wrap: anywhere;
+}
+.actions {
+  align-items: center;
+}
+form .inline {
+  margin: 16px 0;
+}
+.statusbox {
+  padding: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .metrics small,
+  .metrics span {
+    font-size: 13px;
+  }
+  .metrics strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .workspace {
+    padding: 20px 16px;
+  }
+  .metrics small,
+  .metrics span {
+    font-size: 13px;
+  }
+  .metrics strong {
+    font-size: clamp(19px, 5vw, 25px);
+  }
+  .key {
+    font-size: 12px;
+  }
+  .key i {
+    margin-left: 0;
+  }
+  .daydetail {
+    gap: 8px;
+  }
+  .statusbox {
+    gap: 4px;
+  }
+  #toast {
+    right: 12px;
+    bottom: 12px;
+  }
+  .top {
+    padding: 12px 16px;
+  }
+  header {
+    gap: 8px;
+  }
+  header .period {
+    font-size: 14px;
+  }
+  .filter {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bar small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .metrics > * {
+    padding: 12px;
+  }
+  .metrics small,
+  .metrics span {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .plot {
+    margin-left: 40px;
+  }
+}
+</style></head>
+<body><aside>
+  <div class="top"><div class="brand"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%3E%0A%20%20%3Ctitle%3E%D0%AD%D0%BD%D0%B5%D1%80%D0%B3%D0%BE%D1%83%D1%87%D1%91%D1%82%20%D0%A6%D0%9E%D0%94%3C%2Ftitle%3E%0A%20%20%3Cg%20fill%3D%22%23153A79%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M5%203h26a4%204%200%200%201%204%204v7a4%204%200%200%201-4%204H5a4%204%200%200%201-4-4V7a4%204%200%200%201%204-4Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M5%2021h26a4%204%200%200%201%204%204v7a4%204%200%200%201-4%204H5a4%204%200%200%201-4-4v-7a4%204%200%200%201%204-4Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%227.5%22%20cy%3D%2210.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2228.5%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M13%209h6v3h-6zM13%2027h4v3h-4z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M34%201%2018%2023h10l-5%2016%2016-22H29Z%22%20fill%3D%22%23008878%22%20stroke%3D%22white%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="" width="40" height="40"><div>Энергоучёт<small>ЦОД банка</small></div></div><button id="menu" aria-expanded="false" aria-controls="links" class="secondary">Меню</button></div>
+  <nav id="links">
+    <small>Мониторинг</small>
+    <a href="#home" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5M3 19h18M6 14l4-5 4 3 6-7"/></svg>Энергия</a>
+    <a href="#ecology" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18C0 10 10 4 21 3c0 11-2 17-11 17-2 0-4-1-5-2zm-2 3 12-12"/></svg>Экология данных</a>
+    <a href="#catalog" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h7a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/></svg>Каталог</a>
+    <small>Управление</small>
+    <a href="#settings" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4M9 5h4v4H9zM13 15h4v4h-4z"/></svg>Правила и тарифы</a>
+    
+    <a href="#backups" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6M12 8v5l3 2"/></svg>Копии</a>
+    
+    
+    
+    <a href="#audit" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg>Журнал</a>
+    <a href="#report.csv" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Отчёт CSV</a>
+    
+    <div class="grow"></div>
+    <a href="#about" >
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5m0-9v.4"/></svg>О проекте</a>
+    <div class="who"><div><b>Демо</b><small>В этой вкладке</small></div><button class="plain" data-act="reset">Сбросить</button></div></nav></aside>
+<main class="workspace" id="app"><noscript>Для расчётов откройте файл в браузере с включённым JavaScript.</noscript></main>
+<div role="status" id="toast" hidden></div>
+<script>const START={"base":[{"name":"energy_1.csv","kind":"csv","owner":"operator","department":"Энергослужба","category":"Телеметрия","created":"2026-12-02","modified":"2026-12-02","accessed":"2026-12-22","size":358,"sha256":"054241227115a668ecfc376e0b3f4b8a465e83006e51f7c34171e589c6806fc0","compressed":192,"family":"","copy_type":"original","archived":false,"readings":[{"date":"2026-11-23","it":"12000","cooling":"3500","other":"1100","total":"16600"},{"date":"2026-11-24","it":"12371","cooling":"3817","other":"1131","total":"17319"},{"date":"2026-11-25","it":"12742","cooling":"4134","other":"1162","total":"18038"},{"date":"2026-11-26","it":"13113","cooling":"4451","other":"1193","total":"18757"},{"date":"2026-11-27","it":"12184","cooling":"4768","other":"1224","total":"18176"},{"date":"2026-11-28","it":"11355","cooling":"3685","other":"1255","total":"16295"},{"date":"2026-11-29","it":"11726","cooling":"6702","other":"1286","total":"19714"},{"date":"2026-11-30","it":"13297","cooling":"4319","other":"1317","total":"18933"},{"date":"2026-12-01","it":"12368","cooling":"4636","other":"1108","total":"18112"},{"date":"2026-12-02","it":"12739","cooling":"3553","other":"1139","total":"17431"}],"id":1,"preview":"date,it,cooling,other,total\n2026-11-23,12000,3500,1100,16600\n2026-11-24,12371,3817,1131,17319\n2026-11-25,12742,4134,1162,18038\n2026-11-26,13113,4451,1193,18757\n2026-11-27,12184,4768,1224,18176\n2026-11-28,11355,3685,1255,16295\n2026-11-29,11726,6702,1286,19714\n2026-11-30,13297,4319,1317,18933\n2026-12-01,12368,4636,1108,18112\n2026-12-02,12739,3553,1139,17431\n"},{"name":"energy_1_copy.csv","kind":"csv","owner":"operator","department":"Энергослужба","category":"Телеметрия","created":"2026-12-04","modified":"2026-12-04","accessed":"2026-12-20","size":358,"sha256":"054241227115a668ecfc376e0b3f4b8a465e83006e51f7c34171e589c6806fc0","compressed":192,"family":"","copy_type":"backup","archived":false,"readings":[{"date":"2026-11-23","it":"12000","cooling":"3500","other":"1100","total":"16600"},{"date":"2026-11-24","it":"12371","cooling":"3817","other":"1131","total":"17319"},{"date":"2026-11-25","it":"12742","cooling":"4134","other":"1162","total":"18038"},{"date":"2026-11-26","it":"13113","cooling":"4451","other":"1193","total":"18757"},{"date":"2026-11-27","it":"12184","cooling":"4768","other":"1224","total":"18176"},{"date":"2026-11-28","it":"11355","cooling":"3685","other":"1255","total":"16295"},{"date":"2026-11-29","it":"11726","cooling":"6702","other":"1286","total":"19714"},{"date":"2026-11-30","it":"13297","cooling":"4319","other":"1317","total":"18933"},{"date":"2026-12-01","it":"12368","cooling":"4636","other":"1108","total":"18112"},{"date":"2026-12-02","it":"12739","cooling":"3553","other":"1139","total":"17431"}],"id":2,"preview":"date,it,cooling,other,total\n2026-11-23,12000,3500,1100,16600\n2026-11-24,12371,3817,1131,17319\n2026-11-25,12742,4134,1162,18038\n2026-11-26,13113,4451,1193,18757\n2026-11-27,12184,4768,1224,18176\n2026-11-28,11355,3685,1255,16295\n2026-11-29,11726,6702,1286,19714\n2026-11-30,13297,4319,1317,18933\n2026-12-01,12368,4636,1108,18112\n2026-12-02,12739,3553,1139,17431\n"},{"name":"energy_2.csv","kind":"csv","owner":"operator","department":"Энергослужба","category":"Телеметрия","created":"2026-12-12","modified":"2026-12-12","accessed":"2026-12-22","size":358,"sha256":"0e4f2f18f114bd5a886909c8218e6d7dea75b31ef7de77d88072cb299213ee1e","compressed":189,"family":"","copy_type":"original","archived":false,"readings":[{"date":"2026-12-03","it":"13110","cooling":"3870","other":"1170","total":"18150"},{"date":"2026-12-04","it":"12181","cooling":"4187","other":"1201","total":"17569"},{"date":"2026-12-05","it":"11352","cooling":"4504","other":"1232","total":"17088"},{"date":"2026-12-06","it":"11723","cooling":"4821","other":"1263","total":"17807"},{"date":"2026-12-07","it":"13294","cooling":"6438","other":"1294","total":"21026"},{"date":"2026-12-08","it":"12365","cooling":"4055","other":"1325","total":"17745"},{"date":"2026-12-09","it":"12736","cooling":"4372","other":"1116","total":"18224"},{"date":"2026-12-10","it":"13107","cooling":"4689","other":"1147","total":"18943"},{"date":"2026-12-11","it":"12178","cooling":"3606","other":"1178","total":"16962"},{"date":"2026-12-12","it":"11349","cooling":"3923","other":"1209","total":"16481"}],"id":3,"preview":"date,it,cooling,other,total\n2026-12-03,13110,3870,1170,18150\n2026-12-04,12181,4187,1201,17569\n2026-12-05,11352,4504,1232,17088\n2026-12-06,11723,4821,1263,17807\n2026-12-07,13294,6438,1294,21026\n2026-12-08,12365,4055,1325,17745\n2026-12-09,12736,4372,1116,18224\n2026-12-10,13107,4689,1147,18943\n2026-12-11,12178,3606,1178,16962\n2026-12-12,11349,3923,1209,16481\n"},{"name":"energy_3.csv","kind":"csv","owner":"operator","department":"Энергослужба","category":"Телеметрия","created":"2026-12-22","modified":"2026-12-22","accessed":"2026-12-22","size":358,"sha256":"e1386896fc3f1e97ee7f0f84ccf64fd0557b830866bb8875c1abdf3eedc47a97","compressed":191,"family":"","copy_type":"original","archived":false,"readings":[{"date":"2026-12-13","it":"11720","cooling":"4240","other":"1240","total":"17200"},{"date":"2026-12-14","it":"13291","cooling":"7257","other":"1271","total":"21819"},{"date":"2026-12-15","it":"12362","cooling":"7574","other":"1302","total":"21238"},{"date":"2026-12-16","it":"12733","cooling":"3791","other":"1333","total":"17857"},{"date":"2026-12-17","it":"13104","cooling":"4108","other":"1124","total":"18336"},{"date":"2026-12-18","it":"12175","cooling":"4425","other":"1155","total":"17755"},{"date":"2026-12-19","it":"11346","cooling":"4742","other":"1186","total":"17274"},{"date":"2026-12-20","it":"11717","cooling":"6359","other":"1217","total":"19293"},{"date":"2026-12-21","it":"13288","cooling":"3976","other":"1248","total":"18512"},{"date":"2026-12-22","it":"12359","cooling":"4293","other":"1279","total":"17931"}],"id":4,"preview":"date,it,cooling,other,total\n2026-12-13,11720,4240,1240,17200\n2026-12-14,13291,7257,1271,21819\n2026-12-15,12362,7574,1302,21238\n2026-12-16,12733,3791,1333,17857\n2026-12-17,13104,4108,1124,18336\n2026-12-18,12175,4425,1155,17755\n2026-12-19,11346,4742,1186,17274\n2026-12-20,11717,6359,1217,19293\n2026-12-21,13288,3976,1248,18512\n2026-12-22,12359,4293,1279,17931\n"},{"name":"recheck.csv","kind":"csv","owner":"operator","department":"Энергослужба","category":"Телеметрия","created":"2026-11-23","modified":"2026-11-23","accessed":"2026-12-21","size":189,"sha256":"e893d6d80ba06dcd39b162df02c7ab6bec4a765a44c1ea5402f1bd08787161ea","compressed":95,"family":"","copy_type":"original","archived":false,"readings":[{"date":"2026-11-22","it":"12500","cooling":"","other":"1200","total":"17800"},{"date":"2026-11-21","it":"12500","cooling":"-500","other":"1200","total":"13200"},{"date":"2026-11-20","it":"12500","cooling":"3800","other":"1200","total":"18200"},{"date":"2026-11-19","it":"12500","cooling":"3800","other":"1200","total":"17500"},{"date":"2026-11-19","it":"12400","cooling":"3800","other":"1200","total":"17400"}],"id":5,"preview":"date,it,cooling,other,total\n2026-11-22,12500,,1200,17800\n2026-11-21,12500,-500,1200,13200\n2026-11-20,12500,3800,1200,18200\n2026-11-19,12500,3800,1200,17500\n2026-11-19,12400,3800,1200,17400\n"},{"name":"racks_149.log","kind":"log","owner":"operator","department":"Эксплуатация","category":"Журналы","created":"2026-07-27","modified":"2026-07-27","accessed":"2026-08-21","size":236160,"sha256":"dd8f36f571f399a00f94a251c376509b356273225d3ea5136e0b9771d191934e","compressed":26110,"family":"","copy_type":"original","archived":false,"readings":[],"id":6,"preview":"2026-07-27 00:00 row=1 kw=134 inlet_C=20\n2026-07-27 00:00 row=2 kw=134 inlet_C=21\n2026-07-27 00:00 row=3 kw=134 inlet_C=22\n2026-07-27 00:00 row=4 kw=134 inlet_C=23\n2026-07-27 00:01 row=1 kw=110 inlet_C=21\n2026-07-27 00:01 row=2 kw=111 inlet_C=22\n2026-07-27 00:01 row=3 kw=112 inlet_C=23\n2026-07-27 00:01 row=4 kw=113 inlet_C=24\n2026-07-27 00:02 row=1 kw=111 inlet_C=22\n2026-07-27 00:02 row=2 kw=113 inlet_C=23"},{"name":"racks_copy.log","kind":"log","owner":"operator","department":"Эксплуатация","category":"Журналы","created":"2026-08-03","modified":"2026-08-03","accessed":"2026-09-01","size":236160,"sha256":"dd8f36f571f399a00f94a251c376509b356273225d3ea5136e0b9771d191934e","compressed":26110,"family":"","copy_type":"backup","archived":false,"readings":[],"id":7,"preview":"2026-07-27 00:00 row=1 kw=134 inlet_C=20\n2026-07-27 00:00 row=2 kw=134 inlet_C=21\n2026-07-27 00:00 row=3 kw=134 inlet_C=22\n2026-07-27 00:00 row=4 kw=134 inlet_C=23\n2026-07-27 00:01 row=1 kw=110 inlet_C=21\n2026-07-27 00:01 row=2 kw=111 inlet_C=22\n2026-07-27 00:01 row=3 kw=112 inlet_C=23\n2026-07-27 00:01 row=4 kw=113 inlet_C=24\n2026-07-27 00:02 row=1 kw=111 inlet_C=22\n2026-07-27 00:02 row=2 kw=113 inlet_C=23"},{"name":"racks_117.log","kind":"log","owner":"operator","department":"Эксплуатация","category":"Журналы","created":"2026-08-28","modified":"2026-08-28","accessed":"2026-09-13","size":236160,"sha256":"f75aacb6ff8248c1a12faaaf09dd2ec2144802e7ba46531ac5c8d7e6f4708c40","compressed":25788,"family":"","copy_type":"original","archived":false,"readings":[],"id":8,"preview":"2026-08-28 00:00 row=1 kw=127 inlet_C=20\n2026-08-28 00:00 row=2 kw=127 inlet_C=21\n2026-08-28 00:00 row=3 kw=127 inlet_C=22\n2026-08-28 00:00 row=4 kw=127 inlet_C=23\n2026-08-28 00:01 row=1 kw=128 inlet_C=21\n2026-08-28 00:01 row=2 kw=129 inlet_C=22\n2026-08-28 00:01 row=3 kw=130 inlet_C=23\n2026-08-28 00:01 row=4 kw=131 inlet_C=24\n2026-08-28 00:02 row=1 kw=129 inlet_C=22\n2026-08-28 00:02 row=2 kw=131 inlet_C=23"},{"name":"racks_086.log","kind":"log","owner":"operator","department":"Эксплуатация","category":"Журналы","created":"2026-09-28","modified":"2026-09-28","accessed":"2026-11-26","size":236160,"sha256":"fb21f5239eeafc9160e7cd5842d7f65e5c12f77a604e2c6b031d46689141f829","compressed":25942,"family":"","copy_type":"original","archived":false,"readings":[],"id":9,"preview":"2026-09-28 00:00 row=1 kw=121 inlet_C=20\n2026-09-28 00:00 row=2 kw=121 inlet_C=21\n2026-09-28 00:00 row=3 kw=121 inlet_C=22\n2026-09-28 00:00 row=4 kw=121 inlet_C=23\n2026-09-28 00:01 row=1 kw=122 inlet_C=21\n2026-09-28 00:01 row=2 kw=123 inlet_C=22\n2026-09-28 00:01 row=3 kw=124 inlet_C=23\n2026-09-28 00:01 row=4 kw=125 inlet_C=24\n2026-09-28 00:02 row=1 kw=123 inlet_C=22\n2026-09-28 00:02 row=2 kw=125 inlet_C=23"},{"name":"racks_042.log","kind":"log","owner":"operator","department":"Эксплуатация","category":"Журналы","created":"2026-11-11","modified":"2026-11-11","accessed":"2026-12-20","size":236160,"sha256":"59bd8847e7c96acb7671678943f094163ed78af78b1ed43ab253009461fcdbc1","compressed":25777,"family":"","copy_type":"original","archived":false,"readings":[],"id":10,"preview":"2026-11-11 00:00 row=1 kw=127 inlet_C=20\n2026-11-11 00:00 row=2 kw=127 inlet_C=21\n2026-11-11 00:00 row=3 kw=127 inlet_C=22\n2026-11-11 00:00 row=4 kw=127 inlet_C=23\n2026-11-11 00:01 row=1 kw=128 inlet_C=21\n2026-11-11 00:01 row=2 kw=129 inlet_C=22\n2026-11-11 00:01 row=3 kw=130 inlet_C=23\n2026-11-11 00:01 row=4 kw=131 inlet_C=24\n2026-11-11 00:02 row=1 kw=129 inlet_C=22\n2026-11-11 00:02 row=2 kw=131 inlet_C=23"},{"name":"racks_extract.log","kind":"log","owner":"operator","department":"Аналитика","category":"Журналы","created":"2026-11-13","modified":"2026-11-13","accessed":"2026-12-19","size":59040,"sha256":"d5bf5ef7d070d214ed006605af31678d5b48c1d880092c64b2f8896ebfeec8fe","compressed":4913,"family":"","copy_type":"derived","archived":false,"readings":[],"id":11,"preview":"2026-11-11 00:00 row=1 kw=127 inlet_C=20\n2026-11-11 00:01 row=1 kw=128 inlet_C=21\n2026-11-11 00:02 row=1 kw=129 inlet_C=22\n2026-11-11 00:03 row=1 kw=130 inlet_C=23\n2026-11-11 00:04 row=1 kw=131 inlet_C=24\n2026-11-11 00:05 row=1 kw=132 inlet_C=19\n2026-11-11 00:06 row=1 kw=133 inlet_C=20\n2026-11-11 00:07 row=1 kw=134 inlet_C=21\n2026-11-11 00:08 row=1 kw=110 inlet_C=22\n2026-11-11 00:09 row=1 kw=111 inlet_C=23"},{"name":"racks_003.log","kind":"log","owner":"operator","department":"Эксплуатация","category":"Журналы","created":"2026-12-20","modified":"2026-12-20","accessed":"2026-12-22","size":236160,"sha256":"8f0ac024b5fadd11509b7156bd0c05131905adefa0dc116bac1e0ae8bf75939a","compressed":25866,"family":"","copy_type":"original","archived":false,"readings":[],"id":12,"preview":"2026-12-20 00:00 row=1 kw=113 inlet_C=20\n2026-12-20 00:00 row=2 kw=113 inlet_C=21\n2026-12-20 00:00 row=3 kw=113 inlet_C=22\n2026-12-20 00:00 row=4 kw=113 inlet_C=23\n2026-12-20 00:01 row=1 kw=114 inlet_C=21\n2026-12-20 00:01 row=2 kw=115 inlet_C=22\n2026-12-20 00:01 row=3 kw=116 inlet_C=23\n2026-12-20 00:01 row=4 kw=117 inlet_C=24\n2026-12-20 00:02 row=1 kw=115 inlet_C=22\n2026-12-20 00:02 row=2 kw=117 inlet_C=23"},{"name":"chillers_v1.txt","kind":"txt","owner":"operator","department":"Эксплуатация","category":"Отчёты","created":"2026-08-05","modified":"2026-08-05","accessed":"2026-08-08","size":115200,"sha256":"78c28fdbb8fa1670c3bca0f05c13e43aad81f796a0a01f17a4fbc99ee8b2fea6","compressed":12359,"family":"chillers","copy_type":"original","archived":false,"readings":[],"id":13,"preview":"CH-0000 | cycle=1 | T=18 C | OK\nCH-0001 | cycle=1 | T=19 C | OK\nCH-0002 | cycle=1 | T=20 C | OK\nCH-0003 | cycle=1 | T=21 C | OK\nCH-0004 | cycle=1 | T=22 C | OK\nCH-0005 | cycle=1 | T=23 C | OK\nCH-0006 | cycle=1 | T=24 C | OK\nCH-0007 | cycle=1 | T=18 C | OK\nCH-0008 | cycle=1 | T=19 C | OK\nCH-0009 | cycle=1 | T=20 C | OK"},{"name":"chillers_v2.txt","kind":"txt","owner":"operator","department":"Эксплуатация","category":"Отчёты","created":"2026-11-08","modified":"2026-11-08","accessed":"2026-11-11","size":115200,"sha256":"05ef6a579ec5c23bc388377196856eb3cde0fe4be776d8ceb6ab830c687f2258","compressed":12359,"family":"chillers","copy_type":"original","archived":false,"readings":[],"id":14,"preview":"CH-0000 | cycle=2 | T=18 C | OK\nCH-0001 | cycle=2 | T=19 C | OK\nCH-0002 | cycle=2 | T=20 C | OK\nCH-0003 | cycle=2 | T=21 C | OK\nCH-0004 | cycle=2 | T=22 C | OK\nCH-0005 | cycle=2 | T=23 C | OK\nCH-0006 | cycle=2 | T=24 C | OK\nCH-0007 | cycle=2 | T=18 C | OK\nCH-0008 | cycle=2 | T=19 C | OK\nCH-0009 | cycle=2 | T=20 C | OK"},{"name":"chillers_v3.txt","kind":"txt","owner":"operator","department":"Эксплуатация","category":"Отчёты","created":"2026-12-18","modified":"2026-12-18","accessed":"2026-12-21","size":115200,"sha256":"04be42fcfe85e333e312e36816ce75187601b6c787050f9d11ddf4aaacf0c855","compressed":12359,"family":"chillers","copy_type":"original","archived":false,"readings":[],"id":15,"preview":"CH-0000 | cycle=3 | T=18 C | OK\nCH-0001 | cycle=3 | T=19 C | OK\nCH-0002 | cycle=3 | T=20 C | OK\nCH-0003 | cycle=3 | T=21 C | OK\nCH-0004 | cycle=3 | T=22 C | OK\nCH-0005 | cycle=3 | T=23 C | OK\nCH-0006 | cycle=3 | T=24 C | OK\nCH-0007 | cycle=3 | T=18 C | OK\nCH-0008 | cycle=3 | T=19 C | OK\nCH-0009 | cycle=3 | T=20 C | OK"}],"cfg":{"days":90,"retention":{"Телеметрия":365,"Отчёты":730,"Журналы":180},"rub_gb":2.0,"kwh_gb":0.001,"tariff":7.0,"target":1.35,"limit":1.55,"budget_gb":0.005},"exampleFile":{"name":"energy.csv","kind":"csv","category":"Телеметрия","department":"Энергослужба","family":"","copy_type":"original","owner":"demo","created":"2026-12-23","modified":"2026-12-23","accessed":"2026-12-23","size":94,"compressed":78,"sha256":"5d239de80818086580f64023e41c931559564112ed0025c614bcc016c44fda3d","readings":[{"date":"2026-11-15","it":"12100","cooling":"4100","other":"1200","total":"17400"},{"date":"2026-11-16","it":"12500","cooling":"6300","other":"1200","total":"20000"}],"archived":false,"origin":"Загрузка","id":16,"preview":"date,it,cooling,other,total\n2026-11-15,12100,4100,1200,17400\n2026-11-16,12500,6300,1200,20000\n"}};
+'use strict';
+const clone = (o) => JSON.parse(JSON.stringify(o)),
+  Day = '2026-12-23',
+  DAY = 86400000;
+const ago = (d) => Math.round((Date.parse(Day) - Date.parse(d)) / DAY);
+const val = (v, n = 0) =>
+  Number(v)
+    .toLocaleString('ru-RU', { minimumFractionDigits: n, maximumFractionDigits: n })
+    .replace(/\u00a0/g, '\u202f');
+const ru = (d) => d.split('-').reverse().join('.'),
+  short = (d) => ru(d).slice(0, 5);
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[<>&"']/g,
+    (x) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[x]
+  );
+const riskNames = ['Объём', 'Избыточность', 'Неактуальность', 'Ошибки качества'],
+  weights = [0.15, 0.25, 0.2, 0.4];
+const $ = (s) => document.querySelector(s),
+  fields = ['it', 'cooling', 'other', 'total'];
+const sum = (list, key) => list.reduce((v, r) => v + r[key], 0);
+function analyze(input, cfg, project = true) {
+  const files = input.filter((f) => !f.archived),
+    flags = {},
+    errs = {},
+    duplicates = {},
+    hashes = new Map(),
+    families = new Set(),
+    groups = new Map();
+  let n = files.length,
+    repeats = 0;
+  for (const f of files) {
+    flags[f.id] = [];
+    errs[f.id] = {};
+  }
+  function flag(f, t) {
+    if (!flags[f.id].includes(t)) flags[f.id].push(t);
+  }
+  function error(f, i, t) {
+    errs[f.id][i] = t;
+    flag(f, t);
+  }
+  for (const f of [...files].sort(
+    (a, b) =>
+      (b.copy_type == 'original') - (a.copy_type == 'original') ||
+      b.modified.localeCompare(a.modified) ||
+      a.id - b.id
+  )) {
+    if (hashes.has(f.sha256)) {
+      duplicates[f.id] = hashes.get(f.sha256);
+      flag(f, 'Дубликат');
+    } else hashes.set(f.sha256, f.id);
+    if (f.family && !duplicates[f.id] && f.copy_type == 'original') {
+      const k = JSON.stringify([f.owner, f.category, f.family]);
+      if (families.has(k)) flag(f, 'Старая версия');
+      families.add(k);
+    }
+    if (ago(f.accessed) >= cfg.days) flag(f, 'Нет обращений');
+    if (ago(f.created) >= cfg.retention[f.category]) flag(f, 'Срок истёк');
+  }
+  for (const f of files)
+    f.readings.forEach((r, i) => {
+      n++;
+      const numbers = fields.map((k) => Number(r[k])),
+        [it, c, o, e] = numbers;
+      if (['date', ...fields].some((k) => !String(r[k] ?? '').trim())) return error(f, i, 'Пропуск');
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
+        !isFinite(Date.parse(r.date)) ||
+        new Date(r.date).toISOString().slice(0, 10) !== r.date ||
+        r.date > Day ||
+        it < 0.01 ||
+        e < it ||
+        numbers.some((x) => !isFinite(x) || x < 0 || x > 1e9)
+      )
+        return error(f, i, 'Ошибка проверки');
+      if (Math.abs(e - it - c - o) > 0.0100001) return error(f, i, 'Противоречие');
+      if (!groups.has(r.date)) groups.set(r.date, []);
+      groups.get(r.date).push({ f, i, numbers });
+    });
+  const daily = [];
+  for (const date of [...groups.keys()].sort()) {
+    const rows = groups.get(date),
+      nums = rows[0].numbers;
+    if (rows.some((r) => r.numbers.some((x, i) => x !== nums[i]))) {
+      rows.forEach((r) => error(r.f, r.i, 'Противоречие'));
+      continue;
+    }
+    repeats += rows.length - 1;
+    let [it, cooling, other, total] = nums;
+    daily.push({
+      date,
+      it,
+      cooling,
+      other,
+      total,
+      pue: total / it,
+      cost: total * cfg.tariff,
+      saved: Math.min(cooling, Math.max(0, total - it * cfg.target)),
+    });
+  }
+  const excluded = Object.values(errs).flatMap((x) => Object.values(x)).length;
+  const size = sum(files, 'size'),
+    fraction = (s) => (size ? (100 * s) / size : 0);
+  const marked = (f, ...a) => flags[f.id].some((t) => a.includes(t));
+  const extra = (f) => marked(f, 'Дубликат', 'Старая версия'),
+    stale = (f) => marked(f, 'Нет обращений', 'Срок истёк'),
+    red = (f) => extra(f) || f.copy_type !== 'original';
+  const candidates = files.filter((f) => extra(f) || stale(f)).sort((a, b) => b.size - a.size);
+  const volumes = [
+    files,
+    files.filter(red),
+    files.filter(stale),
+    files.filter((f) => red(f) || stale(f)),
+    candidates,
+  ].map((l) => sum(l, 'size'));
+  const risks = [
+    Math.min(100, (100 * size) / (cfg.budget_gb * 1e9)),
+    fraction(volumes[1]),
+    fraction(volumes[2]),
+    n ? (100 * excluded) / n : 0,
+  ];
+  const index = files.length ? 100 - risks.reduce((res, x, i) => res + x * weights[i], 0) : 0;
+  const forecast =
+    project && candidates.length
+      ? analyze(
+          files.filter((f) => !candidates.includes(f)),
+          cfg,
+          false
+        ).index
+      : index;
+  const total = sum(daily, 'total'),
+    it = sum(daily, 'it'),
+    alerts = daily.filter((d) => d.pue > cfg.limit);
+  return {
+    files,
+    flags,
+    errs,
+    duplicates,
+    size,
+    risks,
+    index,
+    forecast,
+    candidates,
+    volumes,
+    errors: excluded,
+    n,
+    repeats,
+    daily,
+    total,
+    it,
+    alerts,
+    pue: it ? total / it : 0,
+    saving: sum(daily, 'saved'),
+    cost: cfg.tariff * total,
+  };
+}
+const fresh = () => ({ files: clone(START.base), cfg: { ...clone(START.cfg), auto: true } });
+let state = fresh(),
+  backups = [],
+  actions = [],
+  historyLog = [],
+  filter = { q: '', cat: '', status: '', sort: 'id' },
+  m;
+const data = () => analyze(state.files, state.cfg);
+function now() {
+  return new Date().toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow' });
+}
+function log(t) {
+  actions.unshift([now(), t]);
+  let a = data();
+  historyLog.unshift([now(), t, a.size, a.index]);
+}
+function snapshot(s) {
+  return Object.fromEntries([['cfg', s.cfg], ...s.files.map((f) => ['file' + f.id, f])]);
+}
+function recover(id) {
+  let o = {};
+  for (let k = id; k >= 0; k--) {
+    const b = backups[k];
+    if (!b) throw Error('Копия не найдена');
+    o = { ...b.patch, ...o };
+    if (b.full) break;
+  }
+  return {
+    cfg: clone(o.cfg),
+    files: clone(
+      Object.keys(o)
+        .filter((k) => k.startsWith('file'))
+        .map((k) => o[k])
+        .sort((a, b) => a.id - b.id)
+    ),
+  };
+}
+function backup(full) {
+  const old = full ? {} : snapshot(recover(backups.length - 1)),
+    base = snapshot(state);
+  const patch = clone(
+    Object.fromEntries(
+      Object.entries(base).filter(([k, v]) => JSON.stringify(old[k]) !== JSON.stringify(v))
+    )
+  );
+  backups.push({ full, patch, time: now(), reference: JSON.stringify(state) });
+  log(full ? 'Создана полная копия' : 'Сохранены изменения');
+}
+function csv(a) {
+  const rows = [
+    ['Показатель', 'Значение'],
+    ['Период', 'Учебный пример'],
+    ['Энергия, кВт·ч', a.total],
+    ['Стоимость, ₽', a.cost],
+    ['PUE', a.pue],
+    ['Порог PUE', state.cfg.limit],
+    ['Тариф', state.cfg.tariff],
+    ['Дней с превышением', a.alerts.length],
+    ['Повторов', a.repeats],
+    ['Исключено', a.errors],
+    ['Активные файлы', a.files.length],
+    ['Объём, байт', a.size],
+    ['Индекс', a.index],
+    ['Прогноз', a.forecast],
+    ...riskNames.map((x, i) => [x + ' (%)', a.risks[i]]),
+    [],
+    ['Дата', 'ИТ', 'Охлаждение', 'Прочее', 'Всего, кВт·ч', 'PUE', 'Стоимость, ₽'],
+    ...a.daily.map((d) => [d.date, d.it, d.cooling, d.other, d.total, d.pue, d.cost]),
+    [],
+    ['Кандидат в архив', 'Причина', 'Байт'],
+    ...a.candidates.map((f) => [f.name, a.flags[f.id].join(', '), f.size]),
+  ];
+  return (
+    '\ufeff' +
+    rows
+      .map((r) =>
+        r
+          .map((x) =>
+            typeof x === 'number'
+              ? String(+x.toFixed(8)).replace('.', ',')
+              : '"' + String(x).replaceAll('"', '""') + '"'
+          )
+          .join(';')
+      )
+      .join('\r\n')
+  );
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { analyze, START, backup, recover, snapshot, fresh, csv };
+} else startUI();
+function startUI() {
+  const main = $('#app');
+  let toast;
+  function notify(msg) {
+    $('#toast').textContent = msg;
+    $('#toast').hidden = false;
+    clearTimeout(toast);
+    toast = setTimeout(() => ($('#toast').hidden = true), 3800);
+  }
+
+  function download(name, content, type = 'text/csv;charset=utf-8') {
+    const a = document.createElement('a'),
+      url = URL.createObjectURL(new Blob([content], { type }));
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  const table = (cols, rows, cls = '') =>
+    '<div class="scroll"><table class="' +
+    cls +
+    '"><thead><tr>' +
+    cols.map((x) => '<th>' + x + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    rows +
+    '</tbody></table></div>';
+  const row = (values, attr = '') =>
+    '<tr ' + attr + '>' + values.map((v) => '<td>' + v + '</td>').join('') + '</tr>';
+  const link = (f) => '<a href="#item/' + f.id + '">' + esc(f.name) + '</a>';
+  const b = (act, label, cls = 'secondary', id = '') =>
+    '<button class="' + cls + '" data-act="' + act + '" data-id="' + id + '">' + label + '</button>';
+  const heading = (name, meta = '', buttons = '') =>
+    `<header><div>${meta ? '<div class="kicker">' + meta + '</div>' : ''}<h1>${name}</h1></div>${buttons}</header>`;
+  const panel = (title, body) =>
+    `<section class="panel">${title ? '<h2>' + title + '</h2>' : ''}${body}</section>`;
+  const metric = (label, v, note, href = '') =>
+    `<${href ? 'a href="' + href + '"' : 'div'}><small>${label}</small><strong>${v}</strong><span>${note}</span></${href ? 'a' : 'div'}>`;
+  const line = (name, v) => '<div class="line"><span>' + name + '</span><b>' + v + '</b></div>';
+  const meter = (s, p, value) =>
+    `<div class="meter"><div class="between"><span>${s}</span><b>${value}</b></div><div class="track"><i style="width:${p}%"></i></div></div>`;
+  const status = (f) => (f.archived ? 'В архиве' : m.flags[f.id].join(', ') || 'Активен');
+  function energy() {
+    const a = m,
+      d = a.daily,
+      c = state.cfg;
+    const peak = [...d].sort((x, y) => y.total - x.total)[0];
+    const top = peak ? Math.ceil(peak.total / 5000) * 5000 : 1,
+      step = Math.max(1, Math.ceil(d.length / 6));
+    return (
+      heading(
+        'Энергопотребление',
+        'Учебный стенд · Москва',
+        '<div class="period">' +
+          (d.length ? ru(d[0].date) + ' — ' + ru(d.at(-1).date) : 'Нет показаний') +
+          '</div>'
+      ) +
+      '<div class="metrics">' +
+      metric('Расход ЦОД, кВт·ч', d.length ? val(a.total) : '—', 'Учтено суток · ' + d.length) +
+      metric(
+        'Стоимость, ₽',
+        d.length ? val(a.cost) : '—',
+        'Тариф · ' + val(c.tariff, 2) + ' ₽/кВт·ч',
+        '#settings'
+      ) +
+      metric(
+        'PUE за период',
+        d.length ? val(a.pue, 3) : '—',
+        '<span class="' +
+          (a.alerts.length ? 'red' : '') +
+          '">Превышений · ' +
+          a.alerts.length +
+          '</span>'
+      ) +
+      metric(
+        'Индекс экологичности',
+        a.files.length ? val(a.index, 2) : '—',
+        'Анализ данных',
+        '#ecology'
+      ) +
+      '</div>' +
+      (peak
+        ? `<section class="panel"><div class="between"><div><h2>Суточный расход</h2><small>Полные сутки, кВт·ч</small></div><div class="key"><i></i>ИТ<i></i>Охлаждение<i></i>Прочее</div></div>
+ <div class="plot"><div class="axis">${[0, 1, 2, 3, 4].map((i) => '<span style="bottom:' + i * 25 + '%">' + val((top * i) / 4) + '</span>').join('')}</div>
+ <div class="bars" style="--gap:${28 / d.length}%">${d
+   .map(
+     (v, i) =>
+       `<div tabindex="0" role="button" aria-label="${ru(v.date)}, ${val(v.total)} кВт·ч, PUE ${val(v.pue, 3)}" class="bar" data-day="${i}">${fields
+         .slice(0, 3)
+         .map((k) => '<div style="height:' + (100 * v[k]) / top + '%"></div>')
+         .join('')}${i % step ? '' : '<small>' + short(v.date) + '</small>'}</div>`
+   )
+   .join('')}</div></div>
+ <div class="totals">${['ИТ-оборудование', 'Охлаждение', 'Прочие системы']
+   .map((name, i) => {
+     const v = sum(d, fields[i]);
+     return (
+       '<div><small>' +
+       name +
+       '</small><b>' +
+       val(v) +
+       ' <span>· ' +
+       val((100 * v) / a.total, 1) +
+       ' %</span></b></div>'
+     );
+   })
+   .join('')}</div>
+ <div class="daydetail" id="detail"><span>Выберите столбец, чтобы увидеть расход за день</span><a href="#readings">Все показания</a></div></section>
+ <div class="split">${panel('Контроль нагрузки', `<p>Порог PUE · ${val(c.limit, 2)}</p><p>Максимум за сутки <b>${val(peak.total)} кВт·ч</b> (${ru(peak.date)}).</p><div class="tags">${a.alerts.map((x) => '<a href="#day-' + x.date + '">' + short(x.date) + ' · ' + val(x.pue, 2) + '</a>').join('') || 'Превышений нет'}</div>`)}
+ ${panel('Резерв экономии', `<p>При целевом PUE ${val(c.target, 2)}</p><strong>${val(a.saving, 2)} кВт·ч</strong><p>До ${val(a.saving * c.tariff, 2)} ₽ за период при снижении расхода на охлаждение. Оценка требует инженерной проверки.</p>`)}</div>`
+        : panel(
+            'Нет пригодных измерений',
+            '<p>Верните выгрузку из архива или сбросьте демонстрацию.</p><a href="#catalog">Перейти в каталог</a>'
+          )) +
+      '<section class="panel" id="readings"><div class="between"><h2>Показания за сутки</h2><small>Повторов · ' +
+      a.repeats +
+      ' &nbsp; Исключено · ' +
+      a.errors +
+      '</small></div>' +
+      table(
+        ['Дата', 'ИТ', 'Охлаждение', 'Прочее', 'Всего, кВт·ч', 'PUE', 'Стоимость, ₽'],
+        [...d]
+          .reverse()
+          .map((v) =>
+            row(
+              [
+                ru(v.date),
+                ...fields.map((k) => val(v[k], 2)),
+                v.pue > c.limit ? '<b class="red">' + val(v.pue, 3) + '</b>' : val(v.pue, 3),
+                val(v.cost, 2),
+              ],
+              'id="day-' + v.date + '"'
+            )
+          )
+          .join(''),
+        'numbers'
+      ) +
+      '</section><footer>Активных файлов · ' +
+      a.files.length +
+      ' из ' +
+      state.files.length +
+      ' · Изменения хранятся до перезагрузки страницы.</footer>'
+    );
+  }
+  function ecology() {
+    const a = m,
+      c = state.cfg;
+    const raw = a.volumes;
+    const dist = ['category', 'kind', 'department']
+      .map((k, i) => {
+        const sums = {};
+        a.files.forEach((f) => (sums[f[k]] = (sums[f[k]] || 0) + f.size));
+        return (
+          '<div><h3>' +
+          ['По категориям', 'По типам', 'По отделам'][i] +
+          '</h3>' +
+          Object.entries(sums)
+            .sort((x, y) => y[1] - x[1])
+            .map(([k, v]) => meter(esc(k), (v * 100) / a.size, val(v)))
+            .join('') +
+          '</div>'
+        );
+      })
+      .join('');
+    const errs = a.files.flatMap((f) => Object.values(a.errs[f.id]));
+    const tips = [
+      Object.keys(a.duplicates).length &&
+        'Сверьте контрольные суммы и подтвердите дубликаты перед архивированием.',
+      a.volumes[2] > 0 && 'Проверьте сроки хранения и согласуйте перенос в архив.',
+      a.errors && 'Сверьте ошибочные строки с исходными показаниями.',
+      a.alerts.length && 'Проверьте охлаждение в дни превышения порога PUE.',
+      a.size > c.budget_gb * 1e9 && 'Активные файлы превысили квоту. Проверьте копии и ранние версии.',
+    ].filter(Boolean);
+    return (
+      heading(
+        'Экология данных',
+        'Активных файлов · ' + a.files.length,
+        b('check', 'Проверить качество', '')
+      ) +
+      '<div class="metrics">' +
+      metric('Индекс из 100', a.files.length ? val(a.index, 2) : '—', 'Чем выше, тем лучше') +
+      metric('Объём, байт', val(a.size), 'Лимит · ' + val(c.budget_gb * 1e9)) +
+      metric('К переносу, байт', val(raw[4]), 'Кандидатов · ' + a.candidates.length) +
+      metric('Прогноз индекса', a.files.length ? val(a.forecast, 2) : '—', 'После переноса') +
+      '</div>' +
+      '<div class="split">' +
+      panel(
+        'Состав индекса',
+        '<p>Из 100 вычитается сумма рисков с учётом весов.</p>' +
+          a.risks
+            .map((v, i) => meter(riskNames[i] + ' · вес ' + val(weights[i], 2), v, val(v, 2) + ' %'))
+            .join('')
+      ) +
+      panel(
+        'Рекомендации',
+        '<ol>' +
+          tips.map((x) => '<li>' + x + '</li>').join('') +
+          '</ol>' +
+          (a.candidates.length
+            ? '<p>Расходы на активное хранение снизятся на ' +
+              val((raw[4] / 1e9) * c.rub_gb, 9) +
+              ' ₽ и ' +
+              val((raw[4] * c.kwh_gb) / 1000, 6) +
+              ' мВт·ч в месяц. Архив продолжит занимать место.</p>'
+            : '<p>Сейчас кандидатов для переноса нет.</p>')
+      ) +
+      '</div>' +
+      panel(
+        'Объекты для проверки',
+        a.candidates.length
+          ? table(
+              ['Файл', 'Причины', 'Байт', 'Действие'],
+              a.candidates
+                .map((f) =>
+                  row([link(f), status(f), val(f.size), b('archive', 'В архив', 'secondary', f.id)])
+                )
+                .join('')
+            ) +
+              '<div class="actions">' +
+              b('all', 'В архив все (' + a.candidates.length + ')', '') +
+              '<small>Восстановить файлы можно в каталоге.</small></div>'
+          : '<p>Кандидатов нет. <a href="#catalog">Открыть каталог</a></p>'
+      ) +
+      panel('Распределение объёма, байт', '<div class="triple">' + dist + '</div>') +
+      panel(
+        'Хранение за месяц',
+        '<p>В объединении каждый файл учитывается один раз. Энергия хранения входит в расход ЦОД.</p>' +
+          table(
+            ['Группа', 'Байт', 'Стоимость, ₽', 'Энергия, кВт·ч', 'мВт·ч'],
+            raw
+              .map((v, i) =>
+                row([
+                  ['Все активные', 'Избыточные', 'Неактуальные', 'Объединение', 'К переносу'][i],
+                  val(v),
+                  val((v / 1e9) * c.rub_gb, 9),
+                  val((v / 1e9) * c.kwh_gb, 12),
+                  val((v * c.kwh_gb) / 1000, 6),
+                ])
+              )
+              .join(''),
+            'numbers'
+          )
+      ) +
+      panel(
+        'Проверка данных',
+        '<p>Проверено записей вместе с карточками файлов · ' +
+          a.n +
+          '</p>' +
+          ['Пропуск', 'Ошибка проверки', 'Противоречие']
+            .map((t) => line(t, val((errs.filter((x) => x === t).length * 100) / (a.n || 1), 2) + ' %'))
+            .join('') +
+          line(
+            'Дубликаты по объёму',
+            val(
+              (100 *
+                sum(
+                  a.files.filter((f) => a.duplicates[f.id]),
+                  'size'
+                )) /
+                (a.size || 1),
+              2
+            ) + ' %'
+          ) +
+          line('Коэффициент сжатия', val(a.size / (sum(a.files, 'compressed') || 1), 2))
+      ) +
+      panel(
+        'История измерений',
+        table(
+          ['Время МСК', 'Событие', 'Объём, байт', 'Индекс'],
+          historyLog.map((h) => row([h[0], esc(h[1]), val(h[2]), val(h[3], 2)])).join('')
+        )
+      )
+    );
+  }
+  function catalog() {
+    const opts = (arr, v) =>
+      arr
+        .map(
+          ([k, t]) => '<option value="' + k + '" ' + (v === k ? 'selected' : '') + '>' + t + '</option>'
+        )
+        .join('');
+    return (
+      heading(
+        'Каталог',
+        'Учебные данные',
+        b('sample', state.files.length > 15 ? 'Пример добавлен' : 'Добавить пример CSV', 'secondary')
+      ) +
+      panel(
+        '',
+        `<div class="filter" id="filter"><label>Поиск<input type="search" name="q" placeholder="Имя, отдел, SHA-256" value="${esc(filter.q)}"></label><label>Категория<select name="cat">${opts([['', 'Все'], ...Object.keys(state.cfg.retention).map((k) => [k, k])], filter.cat)}</select></label><label>Статус<select name="status">${opts(
+          [
+            ['', 'Все'],
+            ['active', 'Активные'],
+            ['archive', 'Архив'],
+            ['err', 'С ошибками'],
+            ['dup', 'Дубликаты'],
+          ],
+          filter.status
+        )}</select></label><label>Порядок<select name="sort">${opts(
+          [
+            ['id', 'По номеру'],
+            ['name', 'По имени'],
+            ['size', 'По объёму'],
+          ],
+          filter.sort
+        )}</select></label></div>`
+      ) +
+      '<section class="panel catalog"><div class="between"><h2 id="count"></h2>' +
+      b('clear', 'Сбросить фильтры', 'plain') +
+      '</div><div id="rows"></div></section><footer>Добавить пример CSV — импорт двух учебных строк из examples/energy.csv. В полной версии можно загрузить свой файл или сканировать папку inbox.</footer>'
+    );
+  }
+  function rows() {
+    const list = state.files.filter(
+      (f) =>
+        (!filter.cat || filter.cat === f.category) &&
+        (!filter.status ||
+          {
+            active: !f.archived,
+            archive: f.archived,
+            err: Object.keys(m.errs[f.id] || {}).length,
+            dup: m.duplicates[f.id],
+          }[filter.status]) &&
+        [f.name, f.kind, f.owner, f.department, f.sha256, f.family]
+          .join(' ')
+          .toLowerCase()
+          .includes(filter.q.toLowerCase().trim())
+    );
+    if (filter.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+    if (filter.sort === 'size') list.sort((a, b) => b.size - a.size);
+    $('#count').textContent = 'Найдено ' + list.length + ' из ' + state.files.length;
+    $('#rows').innerHTML = list.length
+      ? table(
+          ['Файл', 'Категория', 'Байт', 'Обращение', 'Состояние', 'Действие'],
+          list
+            .map((f) =>
+              row([
+                link(f) + '<small>№ ' + f.id + ' · ' + f.kind + '</small>',
+                f.category + '<small>' + f.department + '</small>',
+                val(f.size),
+                ru(f.accessed),
+                status(f),
+                b('archive', f.archived ? 'Вернуть' : 'В архив', 'secondary', f.id),
+              ])
+            )
+            .join('')
+        )
+      : '<p>Ничего не найдено. Измените условия поиска.</p>';
+  }
+  function item(id) {
+    const f = state.files.find((x) => x.id === id);
+    if (!f) return panel('Файл не найден', '<a href="#catalog">Каталог</a>');
+    const dupe = m.duplicates[id];
+    return (
+      '<a href="#catalog">Каталог</a>' +
+      heading(
+        esc(f.name),
+        'Объект № ' + id,
+        '<div class="actions">' +
+          (f.kind === 'csv' ? b('savefile', 'Скачать CSV', 'secondary', id) : '') +
+          b('archive', f.archived ? 'Вернуть из архива' : 'В архив', '', id) +
+          '</div>'
+      ) +
+      panel(
+        'Паспорт объекта',
+        line('Состояние', status(f)) +
+          line('Владелец', f.owner) +
+          line('Категория', f.category) +
+          line('Подразделение', f.department) +
+          line(
+            'Вид копии',
+            { original: 'Оригинал', backup: 'Резервная', derived: 'Производная' }[f.copy_type]
+          ) +
+          line('Объём, байт', val(f.size)) +
+          line('Создание', ru(f.created)) +
+          line('Последнее обращение', ru(f.accessed)) +
+          line('SHA-256', '<code class="break">' + f.sha256 + '</code>') +
+          (dupe
+            ? '<div class="statusbox"><span>Совпадение с <a href="#item/' +
+              dupe +
+              '">объектом № ' +
+              dupe +
+              '</a></span>' +
+              (f.confirmed ? 'Подтверждено' : b('confirm', 'Подтвердить дубль', 'secondary', id)) +
+              '</div>'
+            : '')
+      ) +
+      (f.readings.length
+        ? panel(
+            'Исходные показания',
+            table(
+              ['Запись', 'Дата', 'ИТ', 'Охлаждение', 'Прочее', 'Всего, кВт·ч', 'Проверка'],
+              f.readings
+                .map((r, i) =>
+                  row([
+                    i + 1,
+                    ru(r.date),
+                    ...fields.map((k) => r[k] || '—'),
+                    f.archived
+                      ? 'Архив'
+                      : m.errs[id][i]
+                        ? '<b class="red">' + m.errs[id][i] + '</b>'
+                        : 'Нет ошибок',
+                  ])
+                )
+                .join(''),
+              'numbers'
+            )
+          )
+        : panel('Первые десять строк', '<pre>' + esc(f.preview) + '</pre>'))
+    );
+  }
+  function settings() {
+    const c = state.cfg,
+      inp = (k, label, v, min = '0.000000001', step = 'any', max = '1000000000') =>
+        `<label>${label}<input required name="${k}" type="number" step="${step}" min="${min}" max="${max}" value="${v}"></label>`;
+    return (
+      heading('Правила и тарифы', 'Расчёт на 23.12.2026') +
+      '<form id="rules">' +
+      panel(
+        'Параметры расчёта',
+        '<p>Целевой PUE не должен превышать порог предупреждения.</p><div class="fields">' +
+          inp('tariff', 'Электроэнергия, ₽/кВт·ч', c.tariff) +
+          inp('budget_gb', 'Лимит активного объёма, ГБ', c.budget_gb) +
+          inp('target', 'Целевой PUE', c.target, 1, 'any', 10) +
+          inp('limit', 'Порог PUE', c.limit, 1, 'any', 10) +
+          inp('rub_gb', 'Хранение, ₽/(ГБ·мес.)', c.rub_gb) +
+          inp('kwh_gb', 'Энергия, кВт·ч/(ГБ·мес.)', c.kwh_gb) +
+          '</div>'
+      ) +
+      panel(
+        'Сроки хранения',
+        '<div class="fields">' +
+          Object.entries(c.retention)
+            .map(([k, v]) => inp(k, k + ', сут.', v, 1, 1, 36500))
+            .join('') +
+          inp('days', 'Период без обращений, сут.', c.days, 1, 1, 36500) +
+          '</div><label class="inline"><input name="auto" type="checkbox" ' +
+          (c.auto ? 'checked' : '') +
+          '>Автоматически помещать в архив по истечении срока</label><p>Возврат из архива выполняется в каталоге.</p><p id="validation" role="alert" class="red"></p><button>Применить правила</button>'
+      ) +
+      '</form>'
+    );
+  }
+  function points() {
+    return (
+      heading(
+        'Резервные копии',
+        'Данные текущей вкладки',
+        '<div class="actions">' +
+          b('full', 'Полная копия', '') +
+          b('incr', 'Инкрементальная') +
+          '</div>'
+      ) +
+      panel(
+        'Точки восстановления',
+        '<p>В браузере хранятся учебные копии каталога и настроек. При обновлении страницы они исчезнут. Шифрование копий и проверка ключей доступны в полной версии.</p><div id="verify" role="status"></div>' +
+          (backups.length
+            ? table(
+                ['Точка', 'Время МСК', 'Тип', 'Записей в копии', 'Действия'],
+                backups
+                  .map((v, i) =>
+                    row([
+                      '№ ' + (i + 1),
+                      v.time,
+                      v.full ? 'Полная' : 'Инкремент · к № ' + i,
+                      Object.keys(v.patch).length,
+                      '<div class="actions">' +
+                        b('verify', 'Проверить', 'secondary', i) +
+                        b('restore', 'Восстановить', '', i) +
+                        '</div>',
+                    ])
+                  )
+                  .reverse()
+                  .join('')
+              )
+            : '<p>Создайте полную копию, затем измените каталог и сохраните изменения.</p>')
+      )
+    );
+  }
+  function about() {
+    return (
+      heading('О проекте', 'Экология данных') +
+      panel(
+        'Система мониторинга энергопотребления центра обработки данных коммерческого банка',
+        '<p>Учебная модель ЦОД за 30 полных суток с 23 ноября по 22 декабря 2026 года. Все показания смоделированы. Данные банков и клиентов не используются.</p><p>В браузере можно проверить расход энергии и PUE, найти дубликаты и ошибки, изменить тарифы, перенести файлы в архив, проверить копии и скачать отчёт. Изменения действуют в пределах открытой страницы.</p><p>Полное приложение на Python использует Flask, SQLite и TinyDB. В нём доступны учётные записи, разграничение прав, работа с файлами и зашифрованные резервные копии.</p><a href="https://github.com/bckfv49/bank-dc-energy" target="_blank" rel="noopener noreferrer">Исходный код на GitHub</a>'
+      ) +
+      panel(
+        'Как проверить расчёт',
+        '<ol><li>Сопоставьте общий расход и расход ИТ. Их отношение за весь период даёт PUE.</li><li>В каталоге откройте <a href="#item/5">recheck.csv</a> и посмотрите, почему исключены пять строк.</li><li>Создайте полную копию. В разделе «Экология данных» переместите шесть предложенных файлов в архив. Индекс увеличится, а показания сохранятся.</li><li>Верните исходное состояние из копии или нажмите «Сбросить».</li></ol>'
+      )
+    );
+  }
+  function writeReport() {
+    download('energy-report.csv', csv(data()));
+    actions.unshift([now(), 'Выгружен отчёт CSV']);
+    notify('Отчёт CSV сформирован');
+  }
+  function closeMenu() {
+    $('aside').classList.remove('open');
+    $('#menu').setAttribute('aria-expanded', 'false');
+  }
+  function render(keep = false) {
+    m = data();
+    const addr = location.hash.slice(1) || 'home',
+      current = addr.split('/')[0];
+    const view = {
+      home: energy,
+      ecology,
+      catalog,
+      settings,
+      backups: points,
+      audit: () =>
+        heading('Журнал действий', 'Текущая вкладка') +
+        panel('', table(['Время МСК', 'Событие'], actions.map((v) => row([v[0], esc(v[1])])).join(''))),
+      about,
+      item: () => item(+addr.split('/')[1]),
+    };
+    const name = Object.prototype.hasOwnProperty.call(view, current) ? current : 'home';
+    for (const anchor of document.querySelectorAll('nav>a')) {
+      if (anchor.getAttribute('href') === '#' + (name === 'item' ? 'catalog' : name))
+        anchor.setAttribute('aria-current', 'page');
+      else anchor.removeAttribute('aria-current');
+    }
+    main.innerHTML = view[name]();
+    if (name === 'catalog') {
+      rows();
+      if (state.files.length > 15) $('[data-act=sample]').disabled = true;
+    }
+    if (name === 'backups' && !backups.length) $('[data-act=incr]').disabled = true;
+    document.title = main.querySelector('h1')?.textContent + ' · Энергоучёт';
+    const mark =
+      /^day-\d{4}-\d{2}-\d{2}$/.test(addr) || addr === 'readings'
+        ? document.getElementById(addr)
+        : null;
+    if (mark) {
+      mark.classList.add('rowlight');
+      mark.scrollIntoView({ block: 'center' });
+    } else if (!keep) window.scrollTo(0, 0);
+    closeMenu();
+  }
+
+  function go(hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+  function changeFilter(e) {
+    if (e.target.closest('#filter')) {
+      filter[e.target.name] = e.target.value;
+      rows();
+    }
+  }
+  main.addEventListener('input', changeFilter);
+  main.addEventListener('change', changeFilter);
+  function detail(bar) {
+    const d = m.daily[+bar.dataset.day];
+    document.querySelectorAll('.bar').forEach((x) => x.classList.toggle('selected', x === bar));
+    $('#detail').innerHTML =
+      '<b>' +
+      ru(d.date) +
+      '</b><span>' +
+      val(d.total) +
+      ' кВт·ч</span><span>Охлаждение · ' +
+      val(d.cooling) +
+      '</span><span class="' +
+      (d.pue > state.cfg.limit ? 'over' : '') +
+      '">PUE · ' +
+      val(d.pue, 3) +
+      '</span><a href="#day-' +
+      d.date +
+      '">К записи</a>';
+  }
+  main.addEventListener('mouseover', (e) => {
+    const el = e.target.closest('.bar');
+    if (el) detail(el);
+  });
+  main.addEventListener('focusin', (e) => {
+    const el = e.target.closest('.bar');
+    if (el) detail(el);
+  });
+  main.addEventListener('keydown', (e) => {
+    if (e.target.closest('.bar') && ['Enter', ' '].includes(e.key)) {
+      e.preventDefault();
+      detail(e.target.closest('.bar'));
+    }
+  });
+  main.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inputs = new FormData(e.target),
+      c = clone(state.cfg);
+    for (const k of Object.keys(c.retention)) c.retention[k] = +inputs.get(k);
+    for (const k of Object.keys(START.cfg)) if (k !== 'retention') c[k] = +inputs.get(k);
+    c.auto = inputs.has('auto');
+    if (c.target > c.limit) {
+      $('#validation').textContent = 'Целевой PUE выше порога предупреждения. Измените значения.';
+      return;
+    }
+    state.cfg = c;
+    if (c.auto)
+      for (const f of state.files) if (ago(f.created) >= c.retention[f.category]) f.archived = true;
+    log('Изменены правила. Тариф ' + val(c.tariff, 2) + ' ₽/кВт·ч');
+    notify('Правила применены, показатели пересчитаны');
+    go('#home');
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('button,a,.bar');
+    if (!el) return;
+    if (el.id === 'menu') {
+      const open = $('aside').classList.toggle('open');
+      el.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    if (el.classList.contains('bar')) {
+      detail(el);
+      return;
+    }
+    const href = el.getAttribute('href');
+    if (href === '#report.csv') {
+      e.preventDefault();
+      writeReport();
+      closeMenu();
+      return;
+    }
+    if (href && href === location.hash) {
+      e.preventDefault();
+      render();
+      return;
+    }
+    const op = el.dataset.act,
+      id = +el.dataset.id,
+      f = state.files.find((o) => o.id === id);
+    if (!op) return;
+    switch (op) {
+      case 'clear':
+        filter = { q: '', cat: '', status: '', sort: 'id' };
+        render();
+        break;
+      case 'check':
+        log('Проверено ' + m.n + ' записей. Ошибок · ' + m.errors);
+        render();
+        notify('Проверено ' + m.n + ' записей. Ошибок · ' + m.errors);
+        break;
+      case 'confirm':
+        f.confirmed = true;
+        log('Подтверждён дубль № ' + id);
+        render(true);
+        break;
+      case 'archive':
+        if (f.archived && ago(f.created) >= state.cfg.retention[f.category]) {
+          notify('Сначала увеличьте срок хранения в правилах.');
+          break;
+        }
+        f.archived = !f.archived;
+        log((f.archived ? 'В архиве · ' : 'Возвращён · ') + f.name);
+        render(true);
+        notify('Активных файлов · ' + m.files.length + '. Учтено ' + val(m.total) + ' кВт·ч');
+        break;
+      case 'all': {
+        const count = m.candidates.length;
+        if (
+          !count ||
+          !confirm(
+            'Перенести в архив предложенные файлы (' + count + ')? Их можно вернуть из каталога.'
+          )
+        )
+          break;
+        m.candidates.forEach((o) => (o.archived = true));
+        log('В архив перенесено файлов · ' + count);
+        render();
+        notify('Индекс · ' + val(m.index, 2) + '. Учтено ' + val(m.total) + ' кВт·ч');
+        break;
+      }
+      case 'savefile':
+        download(f.name, f.preview);
+        if (!f.archived) {
+          f.accessed = Day;
+          log('Скачан ' + f.name);
+          render(true);
+        }
+        break;
+      case 'sample': {
+        if (state.files.length > 15) break;
+        state.files.push(clone(START.exampleFile));
+        log('Добавлен examples/energy.csv');
+        filter = { q: '', cat: '', status: '', sort: 'id' };
+        go('#item/16');
+        notify('Импортировано 2 строки. В расчёте ' + data().daily.length + ' суток.');
+        break;
+      }
+      case 'full':
+      case 'incr':
+        if (op === 'incr' && !backups.length) break;
+        backup(op === 'full');
+        render();
+        notify('Точка восстановления создана');
+        break;
+      case 'verify': {
+        let depth = 1;
+        while (!backups[id - depth + 1].full) depth++;
+        let ok = JSON.stringify(recover(id)) === backups[id].reference;
+        $('#verify').innerHTML = ok
+          ? '<p class="notice">Точка № ' +
+            (id + 1) +
+            ' проверена. Звеньев в цепочке · ' +
+            depth +
+            '. Восстановленные данные совпадают с исходными.</p>'
+          : '<p class="warn">Данные не совпали</p>';
+        break;
+      }
+      case 'restore': {
+        const saved = recover(id);
+        if (JSON.stringify(saved) !== backups[id].reference) {
+          notify('Проверка не пройдена. Текущее состояние сохранено.');
+          break;
+        }
+        if (!confirm('Восстановить каталог и правила из точки № ' + (id + 1) + '?')) break;
+        state = saved;
+        log('Восстановлена точка № ' + (id + 1));
+        go('#home');
+        notify('Каталог и правила восстановлены');
+        break;
+      }
+      case 'reset':
+        if (
+          confirm(
+            'Вернуть 15 исходных файлов и начальные настройки? Учебные копии в этой вкладке будут сброшены.'
+          )
+        ) {
+          state = fresh();
+          backups = [];
+          actions = [];
+          historyLog = [];
+          filter = { q: '', cat: '', status: '', sort: 'id' };
+          log('Загружен учебный набор');
+          go('#home');
+          notify('Исходные данные восстановлены');
+        }
+        break;
+    }
+  });
+  window.addEventListener('hashchange', () => render());
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+  log('Загружен учебный набор');
+  render();
+}
+</script></body></html>

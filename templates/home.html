@@ -17,7 +17,7 @@
 {% set top = ((e.peak/5000)|round(0,'ceil')*5000) if e.peak>5000 else e.peak %}
 <div class="plot">
 <div class="axis">{% for j in range(5) %}<span style="bottom:{{25*j}}%">{{(top*j/4)|n}}</span>{% endfor %}</div>
-<div class="bars">{% for d in e.daily %}<div class="bar" title="{{d.date}} · {{d.total|n}} кВт·ч · PUE {{d.pue|n(3)}}">
+<div class="bars" style="--gap:{{28/e.days}}%">{% for d in e.daily %}<div class="bar" title="{{d.date}} · {{d.total|n}} кВт·ч · PUE {{d.pue|n(3)}}">
 {% for value in (d.it,d.cooling,d.other) %}<div style="height:{{100*value/top}}%"></div>{% endfor %}
 {% if loop.length<=6 or loop.index0 % ((loop.length/6)|round(0,'ceil')|int)==0 %}<small>{{d.date[8:]}}.{{d.date[5:7]}}</small>{% endif %}
 </div>{% endfor %}</div></div>
